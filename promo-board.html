@@ -568,6 +568,7 @@
         </div>
         <div class="ctrls-r">
           <button class="tbtn" id="hiddenBtn" title="แสดงตะกร้าที่ปิดไว้ด้วย">ที่ปิดไว้ <span id="hiddenCount"></span></button>
+          <button class="tbtn" id="syncBtn" title="ดึงรูปและราคาล่าสุดจากชีต">🔄 ซิงก์จากชีต</button>
           <button class="tbtn" id="exportBtn" title="คัดลอกรูปที่เลือกไปฝังถาวร">รูปที่เลือก <span id="imgCount"></span></button>
           <div class="tog" id="viewTog">
             <button data-v="cards" class="on">การ์ด</button>
@@ -791,7 +792,7 @@ function loadCustom(){ try{CUSTOM=JSON.parse(localStorage.getItem('promoCustom')
 function saveCustom(){ try{localStorage.setItem('promoCustom',JSON.stringify(CUSTOM));return true}catch{return false} }   // false = browser storage full
 function loadImg(){ let ls={}; try{ls=JSON.parse(localStorage.getItem('promoImgTerry')||'{}')}catch{} IMG={...PROMO_IMG,...ls}; }
 function saveImg(){ const ls={}; for(const k in IMG){ if(IMG[k]!==PROMO_IMG[k]) ls[k]=IMG[k]; } try{localStorage.setItem('promoImgTerry',JSON.stringify(ls))}catch{} updateCount(); }
-function updateCount(){ const n=Object.keys(IMG).filter(k=>IMG[k]).length; $('#imgCount')&&($('#imgCount').textContent=n?'('+n+')':''); }
+function updateCount(){ const n=ITEMS.filter(it=>IMG[imgKey(it)]).length; $('#imgCount')&&($('#imgCount').textContent=n?'('+n+')':''); }
 function rerender(){ VIEW==='cards'?renderCards():renderTable(); }
 
 async function load(){
@@ -837,7 +838,13 @@ async function load(){
     if(!/^\d{10,}$/.test(pid)||!sku||/not for sale/i.test(title)) continue;      // skips the template's help rows and freebies
     if(!listed.has(sku)) listed.set(sku,[]); listed.get(sku).push({pid,title,price:num(r[cPrice]),variant:String(r[cVar]||'').trim(),img:String(r[cImg]||'').trim(),skuId:String(r[2]||'').trim()}); }
   FREEBIES=[...free.values()];
-  const compImg=nm=>{ const c=COMP_SKU[normNm(nm)]; const L=c&&listed.get(c); return (L&&L[0].img)||partImg(nm); };
+  // one SKU can sit on several rows with different pictures: use the lowest row whose picture belongs to that SKU alone
+  // (a picture shared by several SKUs is a generic listing cover); otherwise the first row
+  const usedBy=new Map(); for(const [k,L] of listed) L.forEach(l=>{ if(l.img){ if(!usedBy.has(l.img))usedBy.set(l.img,new Set()); usedBy.get(l.img).add(k); } });
+  SHEET_ALIAS.clear();
+  for(const [k,L] of listed){ const ok=L.filter(l=>l.img&&!(BAD_IMG[k]&&l.img.includes(BAD_IMG[k]))), own=ok.filter(l=>usedBy.get(l.img).size===1);
+    L.cover=(own[own.length-1]||ok[0]||{}).img||''; L.forEach(l=>{ if(l.img&&usedBy.get(l.img).size===1) SHEET_ALIAS.set(l.img,L.cover); }); }
+  const compImg=nm=>{ const c=COMP_SKU[normNm(nm)]; const L=c&&listed.get(c); return (L&&L.cover)||partImg(nm); };
   for(const [sku,L] of listed){ const rows=plan.get(sku)||[], extra=rows.length?null:TT_EXTRA[sku], last=rows[rows.length-1];
     const prices={}, alt={};
     CAMP.forEach(cp=>{ const v=rows.map(r=>r.prices[cp.k]).filter(x=>x>0); prices[cp.k]=v.length?v[v.length-1]:((extra&&extra.prices[cp.k])||0);   // lowest row in the sheet = newest round
@@ -850,7 +857,7 @@ async function load(){
     const special=last&&/โปรพิเศษ/.test(last.name);
     const name=extra||!last ? L[0].title : (special||!parts.length ? showName(last.name) : parts.map(p=>p.name+(p.qty>1?' x'+p.qty:'')).join(' + '));
     ITEMS.push({ uid:'tt|'+sku, name, sku, full, prices, alt, noPromo:!rows.length&&!extra, srcName:last?last.name:'', q:L.map(l=>[l.title,l.pid,l.skuId,l.variant].join(' ')).join(' ').toLowerCase()+' '+rows.map(r=>r.name).join(' ').toLowerCase(),
-      tiktok:0, gwp:(extra&&extra.gwp)||'', remark:(extra&&extra.remark)||'', isSet, pid:L[0].pid, gpid:isSet?'':L[0].pid, variant:L[0].variant, autoImg:L[0].img, month:SHEET_MONTH, parts });
+      tiktok:0, gwp:(extra&&extra.gwp)||'', remark:(extra&&extra.remark)||'', isSet, pid:L[0].pid, gpid:isSet?'':L[0].pid, variant:L[0].variant, autoImg:L.cover, month:SHEET_MONTH, parts });
   }
 }
 
@@ -1241,6 +1248,14 @@ $('#exportBtn').addEventListener('click',()=>{ const ls={}; for(const k in IMG){
 /* ---- create-promo composer ---- */
 // atomic base products (same set as the sheet's SKU dropdown); prices/images come from matching single items
 const BASE_NAMES=['กันแดดหนมปัง 20ML','กันแดดหนมปัง 50Ml','กันแดดโทนอัพ','กันแดดแรปผิว','สลีปปิ้งมาสก์','ลิปบาล์ม 01','ลิปบาล์ม 02','ลิปบาล์ม 03','Moist','Serum'];
+// pictures in the sheet that show the wrong products for their SKU; ignored until the sheet gets another one
+const BAD_IMG={ WTU01:'55e22abe3361449f9d6b7ee0168da17e' };   // row 32 shows โทนอัพ + แรปผิว, the SKU is หนมปัง + โทนอัพ
+const SHEET_ALIAS=new Map();   // any of a SKU's sheet pictures → the one the board uses, so saved promos follow the sheet
+const freshImg=u=>SHEET_ALIAS.get(u)||u;
+function refreshSavedImgs(){ CUSTOM.forEach(c=>{ c.autoImg=freshImg(c.autoImg); (c.parts||[]).forEach(p=>{ p.img=freshImg(p.img); }); }); CART.forEach(c=>{ c.img=freshImg(c.img); }); }
+function syncSheet(){ const own=ITEMS.filter(it=>!it.custom&&IMG[imgKey(it)]);
+  if(own.length){ if(!confirm('มี '+own.length+' การ์ดที่ใช้รูปที่เลือกเองทับรูปในชีต:\n'+own.slice(0,8).map(it=>'• '+it.name).join('\n')+(own.length>8?'\n…':'')+'\n\nเปลี่ยนกลับไปใช้รูปจากชีตทั้งหมดไหม?')) return; own.forEach(it=>delete IMG[imgKey(it)]); saveImg(); }
+  const b=$('#syncBtn'); b.disabled=true; b.textContent='กำลังซิงก์…'; location.reload(); }
 let FREEBIES=[];   // "(Not For Sale)" rows of the Terry tiktok tab: gifts, no price
 function baseList(){ return BASE_NAMES.map(showName).map(bn=>{ const nb=normNm(bn);
   const it=ITEMS.find(x=>!x.custom&&normNm(x.name)===nb)||ITEMS.find(x=>!x.custom&&normNm(x.name).includes(nb));
@@ -1586,7 +1601,9 @@ $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if
 (async()=>{try{ try{LINKS=await (await fetch('catalog-links.json?cb='+Date.now())).json();}catch{LINKS={};}
   await load(); loadImg(); loadPST(); loadPHID(); loadCustom(); loadGroups(); loadAssign(); loadCamps(); loadCart();
   CUSTOM.forEach(c=>{ if(!c.uid) c.uid=c.cid||('c'+Math.random().toString(36).slice(2)); if(!c.month) c.month=SHEET_MONTH; });   // backfill uid+month for older saved promos
+  refreshSavedImgs();
   if(CUSTOM.length)ITEMS.push(...CUSTOM);
+  { const t=new Date(); $('#sub').textContent+=' · ซิงก์จากชีตเมื่อ '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' น.'; $('#syncBtn').addEventListener('click',syncSheet); }
   if(!ITEMS.length){$('#msg').className='msg err';$('#msg').textContent='ไม่พบรายการโปรโมชันในชีต';return;}
   MONTH=SHEET_MONTH;   // start on the sheet's month
   // default to the campaign with the most prices
