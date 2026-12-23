@@ -345,7 +345,7 @@
   tr.subrow td{background:color-mix(in oklab,var(--accent) 4%,var(--surface))}
   tr.subrow td.l{background:color-mix(in oklab,var(--accent) 4%,var(--surface))}
   tr.subrow:hover td{background:color-mix(in oklab,var(--accent) 9%,var(--surface))}
-  .hidden{display:none}
+  .hidden{display:none!important}   /* must beat #id{display:flex} rules */
   /* ===== 🛒 Promo Cart (build-a-promo checkout) ===== */
   .pbar .cartbtn{background:linear-gradient(135deg,#f59e0b,#ea580c)!important;font-weight:800}
   .pbar .cartbtn.incart{background:linear-gradient(135deg,#16a34a,#15803d)!important}
@@ -354,7 +354,14 @@
   #cartFab .cfab-n{background:#fff;color:#ea580c;border-radius:999px;min-width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;padding:0 6px}
   /* Shopee-style cart: hidden until the 🛒 button is pressed, then a centered cart page */
   #cartOv{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;backdrop-filter:blur(2px)}
-  #cartDrawer{position:fixed;inset:0;margin:auto;width:min(960px,96vw);height:min(90vh,920px);z-index:71;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+  #cartDrawer{position:fixed;inset:0;margin:auto;width:min(960px,96vw);height:fit-content;max-height:90vh;z-index:71;animation:cartIn .18s ease-out;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+  @keyframes cartIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){#cartDrawer{animation:none}}
+  body.cart-lock{overflow:hidden}
+  /* empty cart: only the message, no setup strip / table head / footer */
+  #cartDrawer.is-empty .cart-setup,#cartDrawer.is-empty .cart-colhead,#cartDrawer.is-empty #cartFootWrap,#cartDrawer.is-empty .cclear{display:none}
+  #cartDrawer.is-empty .cx{margin-left:auto}
+  #cartDrawer.is-empty{width:min(460px,94vw)}
   .cart-top{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
   .cart-top b{font-size:18px}
   .cart-top .cclear{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -382,8 +389,8 @@
   .cart-colhead .cch-price{width:120px;text-align:center}
   .cart-colhead .cch-qty{width:112px;text-align:center}
   .cart-colhead .cch-tot{width:92px;text-align:right}
-  .cart-colhead .cch-x{width:30px;text-align:center}
-  #cartBody{flex:1;overflow-y:auto;background:var(--bg)}
+  .cart-colhead .cch-x{width:38px;text-align:center}
+  #cartBody{flex:1 1 auto;min-height:0;overflow-y:auto;background:var(--surface)}
   .cgrp-h{display:flex;align-items:center;gap:9px;padding:11px 20px 6px;font-size:12.5px;font-weight:900;color:var(--ink)}
   .cgrp-h .cgt{background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:11px;color:var(--muted)}
   .citems{display:flex;flex-direction:column}
@@ -409,10 +416,12 @@
   .ci-qty button:hover{background:var(--accent);color:#fff}
   .ci-qty span{min-width:34px;text-align:center;font-size:13.5px;font-weight:800}
   .ci-tot{width:92px;flex:none;text-align:right;font-size:15px;font-weight:900;color:#ee4d2d;font-variant-numeric:tabular-nums}
-  .ci-x{width:30px;flex:none;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+  .ci-x{width:38px;flex:none;border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .ci-x:hover{color:var(--bad)}
-  .cart-empty{text-align:center;color:var(--muted);font-size:15px;font-weight:700;padding:70px 10px;line-height:2}
-  .cart-empty span{font-size:12.5px;font-weight:500}
+  .cart-empty{text-align:center;color:var(--ink);font-size:16px;font-weight:800;padding:38px 20px 34px;line-height:1.7}
+  .cart-empty .ce-ico{font-size:54px;line-height:1.2;opacity:.55;margin-bottom:8px}
+  .cart-empty button{margin-top:16px;border:0;border-radius:10px;background:#ee4d2d;color:#fff;font:inherit;font-size:14px;font-weight:800;padding:11px 26px;cursor:pointer}
+  .cart-empty span{font-size:13px;font-weight:500;color:var(--muted)}
   /* sticky Shopee bottom bar */
   #cartFootWrap{border-top:1px solid var(--line);background:var(--surface);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 -6px 20px -14px rgba(0,0,0,.4)}
   .cselall{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -430,7 +439,7 @@
   .cbtn-save{background:linear-gradient(135deg,#ee4d2d,#d73211);color:#fff;min-width:150px}
   .cbtn-save:hover{filter:brightness(1.06)}
   .cart-acts button:disabled{opacity:.45;cursor:not-allowed}
-  @media(max-width:720px){ .cart-colhead{display:none} .citem{flex-wrap:wrap} .ci-price,.ci-qtycell,.ci-tot{width:auto} .ci-prod{flex-basis:100%} #cartFootWrap{gap:10px} #cartSum{margin-left:0} .cart-acts{flex:1} .cart-acts button{flex:1} }
+  @media(max-width:720px){ .cart-colhead{display:none} .citem{flex-wrap:wrap} .ci-price,.ci-qtycell,.ci-tot{width:auto} .ci-prod{flex:1 1 calc(100% - 40px)} .ci-price{margin-left:32px} .ci-tot{margin-left:auto} #cartFootWrap{gap:10px} #cartSum{margin-left:0} .cart-acts{flex:1} .cart-acts button{flex:1} }
 </style>
 </head>
 <body>
@@ -539,7 +548,7 @@
 <div id="cartDrawer" class="hidden">
   <div class="cart-top">
     <b>🛒 ตะกร้าโปรโมชัน</b>
-    <button class="cclear" id="cartClear" type="button">🗑 ล้างตะกร้า</button>
+    <button class="cclear" id="cartClear" type="button">ล้างตะกร้า</button>
     <button class="cx" id="cartClose" type="button">✕</button>
   </div>
   <div class="cart-setup" id="cartSetup"></div>
@@ -1255,9 +1264,9 @@ const cartChecked=()=>CART.filter(c=>c.checked!==false);
 function cartTotals(sel){ const arr=sel?cartChecked():CART; let full=0,promo=0; arr.forEach(c=>{ full+=(+c.full||0)*(c.qty||1); promo+=(+c.price||0)*(c.qty||1); }); return {full,promo,save:Math.max(0,full-promo),lines:arr.length,count:arr.reduce((s,c)=>s+(c.qty||1),0)}; }
 const cartSetPrice=()=>+CARTSET>0?+CARTSET:cartTotals(true).promo;
 function updateCartFab(){ const n=CART.reduce((s,c)=>s+(c.qty||1),0); const fab=$('#cartFab'); if(!fab)return;
-  fab.querySelector('.cfab-n').textContent=n; fab.classList.toggle('hidden', CART.length===0); }
-function openCart(){ cartOpen=true; $('#cartDrawer').classList.remove('hidden'); $('#cartOv').classList.remove('hidden'); renderCart(); }
-function closeCart(){ cartOpen=false; $('#cartDrawer').classList.add('hidden'); $('#cartOv').classList.add('hidden'); }
+  fab.querySelector('.cfab-n').textContent=n; fab.querySelector('.cfab-n').classList.toggle('hidden', n===0); fab.classList.remove('hidden'); }
+function openCart(){ cartOpen=true; $('#cartDrawer').classList.remove('hidden'); $('#cartOv').classList.remove('hidden'); document.body.classList.add('cart-lock'); renderCart(); }
+function closeCart(){ cartOpen=false; $('#cartDrawer').classList.add('hidden'); $('#cartOv').classList.add('hidden'); document.body.classList.remove('cart-lock'); }
 const campLabel=k=>k==='flash sale CEO live'?'⚡ Flash Sale':(k==='AWO'?'AWO (ปกติ)':k);
 function cartItemRow(c){ const lineFull=(+c.full||0)*(c.qty||1), line=(+c.price||0)*(c.qty||1), sv=lineFull>line?lineFull-line:0, pct=lineFull>0?Math.round(sv/lineFull*100):0, on=c.checked!==false;
   return `<div class="citem ${on?'':'off'}">
@@ -1268,12 +1277,13 @@ function cartItemRow(c){ const lineFull=(+c.full||0)*(c.qty||1), line=(+c.price|
     <div class="ci-price"><input type="number" min="0" step="1" data-cprice="${esc(c.uid)}" value="${esc(String(c.price||''))}"></div>
     <div class="ci-qtycell"><span class="ci-qty"><button data-cq="-" data-u="${esc(c.uid)}">−</button><span>${c.qty||1}</span><button data-cq="+" data-u="${esc(c.uid)}">＋</button></span></div>
     <div class="ci-tot" data-tot="${esc(c.uid)}">${fmt(line)}</div>
-    <button class="ci-x" data-crm="${esc(c.uid)}" title="ลบออกจากตะกร้า">🗑</button>
+    <button class="ci-x" data-crm="${esc(c.uid)}" title="ลบออกจากตะกร้า">ลบ</button>
   </div>`; }
 function updateCartSums(){ CART.forEach(c=>{ const el=document.querySelector(`.ci-tot[data-tot="${CSS.escape(c.uid)}"]`); if(el) el.textContent=fmt((+c.price||0)*(c.qty||1)); });
   const sel=cartTotals(true), shownPromo=CARTMODE==='set'?cartSetPrice():sel.promo, shownSave=Math.max(0,sel.full-shownPromo), shownPct=sel.full>0?Math.round(shownSave/sel.full*100):0;
   const sum=$('#cartSum'); if(sum) sum.innerHTML=`<div class="csum-main">รวม (${sel.lines} รายการ):<b>${fmt(shownPromo)}</b></div>${shownSave>0?`<div class="csum-sub">💸 ประหยัด ${fmt(shownSave)}${shownPct>0?` · ${shownPct}%`:''}</div>`:''}`; }
 function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$('#cartFootWrap'); if(!body)return;
+  $('#cartDrawer').classList.toggle('is-empty',!CART.length);
   const typeBtns=allCamps().map(c=>`<button class="ctype ${c.k===CARTTYPE?'on':''}" data-ctype="${esc(c.k)}" style="${c.k===CARTTYPE?`background:${c.c};border-color:${c.c};color:#fff`:''}">${esc(campLabel(c.k))}</button>`).join('');
   setup.innerHTML=`
     <div class="cset-grp"><span class="cset-lbl">รูปแบบ</span><div class="cmode"><button class="${CARTMODE==='each'?'on':''}" data-cmode="each" title="แต่ละสินค้า = โปรแยกการ์ด">🧴 แยกชิ้น</button><button class="${CARTMODE==='set'?'on':''}" data-cmode="set" title="รวมทุกชิ้นเป็นตะกร้าเดียว">🧺 รวมเซ็ต</button></div></div>
@@ -1282,7 +1292,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
     <div class="cset-grp"><span class="cset-lbl">ชื่อ</span><input class="cart-in" id="cartName" placeholder="(อัตโนมัติ)" value="${esc(CARTNAME)}" style="width:150px"></div>
     <div class="cset-grp"><span class="cset-lbl">📅</span><input type="date" id="cartStart" value="${esc(CARTSTART)}"><span style="color:var(--muted)">→</span><input type="date" id="cartEnd" value="${esc(CARTEND)}"></div>
     ${CARTMODE==='set'&&cartChecked().length?`<div class="cset-grp"><span class="cset-lbl">💰 ราคาเซ็ตรวม</span><input type="number" min="0" id="cartSetPrice" class="cart-in" style="width:120px;text-align:right;font-weight:900" value="${esc(String(CARTSET||''))}" placeholder="${esc(String(cartTotals(true).promo||0))}"></div>`:''}`;
-  if(!CART.length){ body.innerHTML=`<div class="cart-empty">🛒 ยังไม่มีสินค้าในตะกร้า<br><span>ปิดหน้านี้แล้วกดปุ่ม “🛒 ใส่ตะกร้า” ที่การ์ดสินค้าเพื่อเลือกเข้ามา</span></div>`; }
+  if(!CART.length){ body.innerHTML=`<div class="cart-empty"><div class="ce-ico">🛒</div>ยังไม่มีสินค้าในตะกร้า<br><span>กด “ใส่ตะกร้า” ที่การ์ดสินค้าเพื่อเลือกเข้ามา</span><br><button type="button" onclick="closeCart()">เลือกสินค้า</button></div>`; }
   else { const sets=CART.filter(c=>c.isSet), singles=CART.filter(c=>!c.isSet); let h='';
     if(sets.length) h+=`<div class="cgrp-h">🧺 เซ็ต / ตะกร้า <span class="cgt">${sets.length} รายการ</span></div><div class="citems">${sets.map(cartItemRow).join('')}</div>`;
     if(singles.length) h+=`<div class="cgrp-h">🧴 สินค้าเดี่ยว <span class="cgt">${singles.length} รายการ</span></div><div class="citems">${singles.map(cartItemRow).join('')}</div>`;
@@ -1290,7 +1300,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
   const sel=cartTotals(true), allOn=CART.length>0&&cartChecked().length===CART.length, shownPromo=CARTMODE==='set'?cartSetPrice():sel.promo, shownSave=Math.max(0,sel.full-shownPromo), shownPct=sel.full>0?Math.round(shownSave/sel.full*100):0;
   foot.innerHTML=`
     <label class="cselall"><input type="checkbox" id="cSelAll" ${allOn?'checked':''}> เลือกทั้งหมด (${CART.length})</label>
-    <button class="cdelsel" id="cDelSel">🗑 ลบที่เลือก</button>
+    <button class="cdelsel" id="cDelSel">ลบที่เลือก</button>
     <div id="cartSum"><div class="csum-main">รวม (${sel.lines} รายการ):<b>${fmt(shownPromo)}</b></div>${shownSave>0?`<div class="csum-sub">💸 ประหยัด ${fmt(shownSave)}${shownPct>0?` · ${shownPct}%`:''}</div>`:''}</div>
     <div class="cart-acts"><button class="cbtn-dl" id="cartDlBtn" ${sel.lines?'':'disabled'}>⬇️ ดาวน์โหลด</button><button class="cbtn-save" id="cartSaveBtn" ${sel.lines?'':'disabled'}>💾 บันทึกลงบอร์ด</button></div>`;
   // wiring — setup
