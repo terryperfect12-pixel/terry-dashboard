@@ -36,7 +36,7 @@
   /* ---- seller-center left sidebar ---- */
   .app{display:flex;align-items:flex-start;max-width:1800px;margin:0 auto}
   .app .wrap{max-width:none;margin:0;flex:1;min-width:0;padding:16px 24px 64px}
-  .side{position:sticky;top:0;align-self:stretch;min-height:100dvh;width:238px;flex:none;background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;z-index:5}
+  .side{position:sticky;top:0;align-self:flex-start;height:100dvh;overflow-y:auto;width:238px;flex:none;background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;z-index:5}
   .sbrand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
   .sbrand .slogo{width:36px;height:36px;border-radius:11px;background:var(--ink);color:var(--surface);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
   .sbrand .stt{font-size:14.5px;font-weight:800;line-height:1.15}
@@ -49,10 +49,10 @@
   .sitem .semoji{width:20px;text-align:center;flex:none;font-size:15px}
   .sidefoot{margin-top:auto;padding-top:12px}
   .side .back{margin:0;width:100%;justify-content:center}
-  #newBasket,#newPromo{display:none}  /* moved into the sidebar */
   @media(max-width:860px){
     .app{flex-direction:column}
-    .side{position:static;min-height:0;width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);gap:6px;padding:10px 14px}
+    .app .wrap{width:100%;padding:14px 14px 90px}
+    .side{position:static;height:auto;align-self:stretch;width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);gap:6px;padding:10px 14px}
     .sbrand{width:100%;padding:0 2px 6px}
     .sidesec{display:none}
     .sitem{width:auto;padding:7px 12px;border:1.5px solid var(--line-2);border-radius:999px}
@@ -355,6 +355,84 @@
   tr.subrow td{background:color-mix(in oklab,var(--accent) 4%,var(--surface))}
   tr.subrow td.l{background:color-mix(in oklab,var(--accent) 4%,var(--surface))}
   tr.subrow:hover td{background:color-mix(in oklab,var(--accent) 9%,var(--surface))}
+  .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px}
+  .hd h1{font-size:24px;font-weight:800;margin:0;display:flex;align-items:center;gap:10px;line-height:1.25}
+  .hd-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btnmain{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:0 18px;cursor:pointer}
+  .btnmain:hover{filter:brightness(1.07)}
+  .dstep{display:inline-flex;align-items:stretch;min-height:44px;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+  .dstep button{border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:20px;min-width:40px;cursor:pointer}
+  .dstep button:hover{background:var(--surface-2)}
+  .dstep .dstep-m{font-size:14.5px;font-weight:800;color:var(--ink);min-width:158px;padding:0 10px;border-inline:1px solid var(--line)}
+  .tbar{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;margin-bottom:18px;box-shadow:0 8px 22px -18px rgba(15,23,42,.45)}
+  .tbar .toprow{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .tbar .chips{gap:6px}
+  .tbar .chip{border:1px solid transparent;background:transparent;border-radius:10px;min-height:38px;padding:0 13px;font-size:14px}
+  .tbar .chip:hover{background:var(--surface-2)}
+  .tbar .chip.on{color:var(--ink);background:color-mix(in srgb,var(--cc) 14%,var(--surface));border-color:color-mix(in srgb,var(--cc) 55%,var(--surface));font-weight:800}
+  .tbar .chip .cnt{font-size:12px;opacity:1;color:var(--muted)}
+  .tbar .chip.on .cnt{color:var(--ink-2)}
+  .tbar .ctrls{margin:0;justify-content:flex-start;gap:10px}
+  .ctrls-r{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tsearch{display:flex;align-items:center;gap:8px;flex:1 1 230px;max-width:380px;min-height:40px;padding:0 12px;border-radius:10px;background:var(--surface-2);color:var(--muted);border:1px solid transparent}
+  .tsearch:focus-within{border-color:var(--accent);background:var(--surface)}
+  .tsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:14px}
+  .tbar .tog{border:0;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+  .tbar .tog button{background:transparent;border-radius:8px;min-height:34px;padding:0 13px;font-size:13px}
+  .tbar .tog button.on{background:var(--surface);color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+  .tbtn{border:0;background:transparent;color:var(--ink-2);border-radius:10px;min-height:40px;padding:0 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .tbtn:hover{background:var(--surface-2)}
+  .tbtn.on{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+  .dayinfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13.5px;color:var(--ink-2);margin:-6px 0 14px}
+  .dayinfo button{border:0;background:var(--surface-2);color:var(--ink);border-radius:8px;font:inherit;font-size:13px;font-weight:700;padding:5px 11px;cursor:pointer}
+  @media(max-width:860px){.tbar{position:static}.tbar .toprow .chips{min-width:0}.tbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tbar .chip{flex:none}.tsearch{max-width:none;flex-basis:100%}.ctrls-r{margin-left:0}.hd-r{width:100%}.dstep{flex:1}.dstep .dstep-m{flex:1;min-width:0}}
+  /* calendar */
+  .dp{position:fixed;z-index:200;width:318px;max-width:calc(100vw - 16px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 24px 60px -18px rgba(15,23,42,.5);font-size:14px}
+  .dp button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+  .dp button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .dp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface-2);border-radius:10px;padding:3px;margin-bottom:8px}
+  .dp-tabs button{min-height:34px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--ink-2)}
+  .dp-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.18)}
+  .dp-h{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+  .dp-h button{min-height:38px;border-radius:10px}
+  .dp-h button:hover{background:var(--surface-2)}
+  .dp-nav{width:38px;font-size:20px!important}
+  .dp-title{flex:1;font-weight:800!important;font-size:15.5px!important}
+  .dp-g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+  .dp-g span{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+  .dp-d{position:relative;height:40px;font-weight:600!important;border-radius:10px}
+  .dp-d:hover{background:var(--surface-2)}
+  .dp-d.today{color:var(--accent);font-weight:800!important}
+  .dp-d.in{background:color-mix(in srgb,var(--accent) 15%,var(--surface));border-radius:0}
+  .dp-d.sel{background:var(--accent);color:#fff;font-weight:800!important}
+  .dp-d.sel.a:not(.b){border-radius:10px 0 0 10px}.dp-d.sel.b:not(.a){border-radius:0 10px 10px 0}
+  .dp-d.mark::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--warn)}
+  .dp-m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 0}
+  .dp-m button{min-height:52px;border-radius:10px;font-weight:700}
+  .dp-m button:hover{background:var(--surface-2)}
+  .dp-m .now{color:var(--accent)}
+  .dp-m .on{background:var(--accent)!important;color:#fff!important}
+  .dp-f{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+  .dp-f button{min-height:34px;padding:0 11px;border-radius:9px;background:var(--surface-2);font-size:13px;font-weight:700}
+  .dp-f .ok{margin-left:auto;background:var(--accent);color:#fff}
+  .dp-hint{font-size:12.5px;color:var(--ink-2);padding:6px 4px 0}
+  .dfield{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;padding:0 14px;cursor:pointer;text-align:left}
+  .dfield:hover{border-color:var(--accent)}
+  .dfield.ph{color:var(--muted);font-weight:500}
+  .dfield svg{flex:none;color:var(--accent)}
+  .cart-setup .dfield{width:auto;min-height:36px;font-size:13px;border-radius:9px;padding:0 12px}
+  /* create promo: main picture + contents */
+  .mainpic{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+  .mainpic .mp{width:132px;height:132px;flex:none;border-radius:14px;overflow:hidden;border:1.5px dashed var(--line-2);background:var(--surface-2);display:grid;place-items:center;text-align:center;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
+  .mainpic .mp.has{border-style:solid}
+  .mainpic .mp:hover{border-color:var(--accent)}
+  .mainpic .mp img{width:100%;height:100%;object-fit:cover;display:block}
+  .mainpic .mpb{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+  .cnote{font-size:12.5px;color:var(--ink-2);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-radius:9px;padding:8px 11px;margin-bottom:10px}
+  .pvin{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .pvin span{position:relative;width:38px;height:38px;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+  .pvin img{width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover}
+  .pvin b{position:absolute;right:0;bottom:0;background:#222;color:#fff;font-size:10px;line-height:1;padding:2px 4px;border-radius:5px 0 0 0}
   .hidden{display:none!important}   /* must beat #id{display:flex} rules */
   /* ===== 🛒 Promo Cart (build-a-promo checkout) ===== */
   .pbar .cartbtn{background:linear-gradient(135deg,#f59e0b,#ea580c)!important;font-weight:800}
@@ -466,40 +544,36 @@
   <div class="sidefoot"><a class="back" href="./">‹ หน้าหลัก</a></div>
 </aside>
 <div class="wrap">
-  <div class="head">
-    <a class="back" href="./" style="display:inline-flex;align-items:center;margin-bottom:8px;font-weight:700">‹ กลับหน้าหลัก</a>
-    <h1><span class="dot"></span>โปรโมชัน Terry</h1>
-    <span class="muted" style="font-size:12px">ราคาโปรแต่ละแคมเปญ · รายการสินค้าจากแท็บ Terry tiktok · ราคาโปรจาก Master Promotion Plan</span>
-    <select id="monthSel" class="monthsel hidden" title="เลือกเดือนของโปรโมชัน"></select>
+  <div class="hd">
+    <div class="hd-t"><h1><span class="dot"></span>โปรโมชัน Terry</h1><p class="sub" id="sub">รายการจากแท็บ Terry tiktok · ราคาโปรจาก Master Promotion Plan</p></div>
+    <div class="hd-r">
+      <div class="dstep"><button type="button" id="datePrev" aria-label="ก่อนหน้า">‹</button><button type="button" id="dateBtn" class="dstep-m" aria-haspopup="dialog"></button><button type="button" id="dateNext" aria-label="ถัดไป">›</button></div>
+      <button type="button" class="btnmain" id="newPromo">＋ สร้างโปรโมชัน</button>
+    </div>
   </div>
-  <p class="sub" id="sub">เลือกแคมเปญเพื่อดูราคาโปรของแต่ละรายการ · ลากตะกร้าไปวางบนอีกตะกร้าเพื่อรวมเป็น “ตัวเลือก” ใต้ตะกร้าหลัก</p>
   <div class="msg" id="msg">กำลังโหลดข้อมูลโปรโมชัน…</div>
 
   <div id="result" hidden>
-    <div class="toprow">
-      <div class="chips" id="camps"></div>
-      <input class="srch main-srch" id="mainSrch" placeholder="ค้นหาสินค้า เช่น 50ml, สลีปปิ้ง">
-    </div>
-
-    <div class="ctrls">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="tbar">
+      <div class="toprow"><div class="chips" id="camps" aria-label="แคมเปญ"></div></div>
+      <div class="ctrls">
+        <label class="tsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="mainSrch" type="search" placeholder="ค้นหาชื่อ, SKU หรือรหัสสินค้า"></label>
         <div class="tog" id="typeTog">
           <button data-t="all" class="on">ทั้งหมด</button>
           <button data-t="single">ชิ้นเดียว</button>
           <button data-t="set">เซ็ต/ตะกร้า</button>
         </div>
-        <button class="btnghost" id="hiddenBtn" title="แสดง/ซ่อนตะกร้าที่ปิดไว้">👁 ที่ปิดไว้ <span id="hiddenCount"></span></button>
-        <button class="btnghost" id="newBasket" style="border-color:var(--accent);color:var(--accent)">🧺 สร้างตะกร้า</button>
-        <button class="btnghost" id="newPromo" style="border-color:var(--accent);color:var(--accent)">🏷️ สร้างโปรโมชัน</button>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btnghost" id="exportBtn" title="คัดลอกรูปที่เลือกไปฝังถาวร">💾 รูปที่เลือก <span id="imgCount"></span></button>
-        <div class="tog" id="viewTog">
-          <button data-v="cards" class="on">รายการ</button>
-          <button data-v="table">ตารางเต็มทุกแคมเปญ</button>
+        <div class="ctrls-r">
+          <button class="tbtn" id="hiddenBtn" title="แสดงตะกร้าที่ปิดไว้ด้วย">ที่ปิดไว้ <span id="hiddenCount"></span></button>
+          <button class="tbtn" id="exportBtn" title="คัดลอกรูปที่เลือกไปฝังถาวร">รูปที่เลือก <span id="imgCount"></span></button>
+          <div class="tog" id="viewTog">
+            <button data-v="cards" class="on">การ์ด</button>
+            <button data-v="table">ตารางทุกแคมเปญ</button>
+          </div>
         </div>
       </div>
     </div>
+    <div class="dayinfo hidden" id="dayInfo"></div>
 
     <div id="cards"></div>
     <div id="table" class="hidden"></div>
@@ -658,7 +732,7 @@ const MTH_ABBR={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov
 const MTH_TH=['','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const monthKey=(y,m)=>y+'-'+String(m).padStart(2,'0');
 const monthLabel=key=>{ const [y,m]=String(key).split('-').map(Number); return (MTH_TH[m]||key)+' '+y; };
-let MONTH='', SHEET_MONTH='';
+let MONTH='', SHEET_MONTH='', DAY='';   // DAY = one chosen date ('' = whole month)
 const availMonths=()=>[...new Set(ITEMS.map(it=>it.month).filter(Boolean))].sort();
 
 // user-picked product images. PROMO_IMG = baked defaults (for permanent/public images);
@@ -775,7 +849,9 @@ async function load(){
   }
 }
 
-const inMonth=it=>!MONTH||it.month===MONTH;
+// a promo with dates counts in every month (and on every day) it runs; an open end = still running
+const runsIn=(it,a,b)=>it.start<=b&&(!it.end||it.end>=a);
+const inMonth=it=>(!MONTH||it.month===MONTH||!!(it.custom&&it.start&&it.end&&runsIn(it,MONTH+'-01',MONTH+'-31')))&&(!DAY||!it.start||runsIn(it,DAY,DAY));
 // ---- grouping: drag a basket onto another → it becomes an option (ตัวเลือก) under that main basket ----
 let GROUP={};  // childUid -> parentUid (per device)
 let ACTIVE={}; // mainUid -> currently-shown member uid (session only)
@@ -829,7 +905,7 @@ function campCount(k){ if(k==='AWO') return ITEMS.filter(it=>inMonth(it)&&!effPa
 function renderChips(){
   buildAutoG();
   const chips=allCamps().map(cp=>{const on=cp.k===SEL; const custom=isCustomCamp(cp.k);
-    return `<button class="chip ${on?'on':''}" data-k="${esc(cp.k)}" style="${on?`background:${cp.c}`:''}">
+    return `<button class="chip ${on?'on':''}" data-k="${esc(cp.k)}" style="--cc:${cp.c}">
       <span class="cdot" style="background:${cp.c}"></span>${esc(cp.k)} <span class="cnt">${campCount(cp.k)}</span>${custom?`<span class="cx" data-delcamp="${esc(cp.k)}" title="ลบหัวข้อโปรนี้">✕</span>`:''}</button>`;}).join('');
   $('#camps').innerHTML=chips;   // "เพิ่มหัวข้อโปร" moved into สร้างโปรโมชัน (composer → หัวข้อโปร)
   $('#camps').querySelectorAll('.chip').forEach(b=>b.onclick=(e)=>{
@@ -837,18 +913,61 @@ function renderChips(){
     SEL=b.dataset.k;PENDING=null;renderChips();renderCards();});
 }
 
-function renderMonthSel(){ const sel=$('#monthSel'); if(!sel)return;
-  const yr=+((SHEET_MONTH||MONTH||'2026-01').slice(0,4))||2026;
-  const months=[]; for(let m=1;m<=12;m++) months.push(monthKey(yr,m));   // all 12 months of the year
-  availMonths().forEach(k=>{ if(!months.includes(k)) months.push(k); });  // + any custom months from other years
-  months.sort();
-  sel.classList.remove('hidden');
-  sel.innerHTML=months.map(k=>`<option value="${k}" ${k===MONTH?'selected':''}>📅 ${esc(monthLabel(k))}</option>`).join('');
-}
-// composer month options: active month + sheet month + next 12 months, de-duped & sorted
-function cMonthOptions(){ const now=new Date(); const set=new Set([MONTH,SHEET_MONTH].filter(Boolean));
-  for(let i=0;i<12;i++){ const d=new Date(now.getFullYear(),now.getMonth()+i,1); set.add(monthKey(d.getFullYear(),d.getMonth()+1)); }
-  return [...set].sort(); }
+const MTH_S=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const isoOf=d=>monthKey(d.getFullYear(),d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0');
+const dParts=iso=>iso.split('-').map(Number);
+const dayTH=iso=>{ const [y,m,d]=dParts(iso); return d+' '+MTH_S[m-1]+' '+y; };
+const rangeTH=(a,b)=>!a?'':(!b?'เริ่ม '+dayTH(a):a===b?dayTH(a):a.slice(0,4)===b.slice(0,4)?dayTH(a).replace(/ \d+$/,'')+' – '+dayTH(b):dayTH(a)+' – '+dayTH(b));
+const CAL_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const shiftMonth=(k,n)=>{ const [y,m]=dParts(k), d=new Date(y,m-1+n,1); return monthKey(d.getFullYear(),d.getMonth()+1); };
+const shiftDay=(iso,n)=>{ const [y,m,d]=dParts(iso); return isoOf(new Date(y,m-1,d+n)); };
+/* one calendar for the board, the promo creator and the cart.
+   mode 'board': pick a day or a whole month · mode 'range': pick start and end */
+let DP=null;
+function closeCal(){ if(!DP)return; DP.el.remove(); document.removeEventListener('pointerdown',DP.out,true); document.removeEventListener('keydown',DP.key,true); window.removeEventListener('resize',closeCal); const a=DP.anchor; DP=null; if(a&&a.isConnected)a.focus({preventScroll:true}); }
+function openCal(anchor,o){ if(DP){ const same=DP.anchor===anchor; closeCal(); if(same)return; }
+  const el=document.createElement('div'); el.className='dp'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','เลือกวันที่'); document.body.appendChild(el);
+  DP={el,anchor,o,view:'days',m:(o.start||o.day||'').slice(0,7)||o.month,start:o.start||'',end:o.end||'',
+    out:e=>{ if(!el.contains(e.target)&&!anchor.contains(e.target)) closeCal(); }, key:e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); closeCal(); } }};
+  document.addEventListener('pointerdown',DP.out,true); document.addEventListener('keydown',DP.key,true); window.addEventListener('resize',closeCal);
+  drawCal(); }
+function drawCal(){ const {el,anchor,o,m}=DP, board=o.mode==='board', [y,mm]=dParts(m), today=isoOf(new Date()), months=DP.view==='months';
+  let h=board?`<div class="dp-tabs"><button data-v="days" class="${months?'':'on'}">เลือกวัน</button><button data-v="months" class="${months?'on':''}">เลือกเดือน</button></div>`:'';
+  h+=`<div class="dp-h"><button class="dp-nav" data-n="-1" aria-label="ก่อนหน้า">‹</button><button class="dp-title" data-v="${months?'days':'months'}">${months?y:MTH_TH[mm]+' '+y+' ▾'}</button><button class="dp-nav" data-n="1" aria-label="ถัดไป">›</button></div>`;
+  if(months) h+=`<div class="dp-m">${MTH_S.map((n,i)=>{ const k=monthKey(y,i+1); return `<button data-m="${k}" class="${(board?o.month:m)===k?'on':''} ${today.slice(0,7)===k?'now':''}">${n}</button>`; }).join('')}</div>`;
+  else { const lead=new Date(y,mm-1,1).getDay(), n=new Date(y,mm,0).getDate(), a=board?o.day:DP.start, b=board?o.day:(DP.end||DP.start);
+    h+='<div class="dp-g">'+['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<span>${x}</span>`).join('');
+    for(let d=1;d<=n;d++){ const iso=m+'-'+String(d).padStart(2,'0'), A=iso===a, B=iso===b, cls=['dp-d',A||B?'sel':'',A?'a':'',B?'b':'',a&&iso>a&&iso<b?'in':'',iso===today?'today':'',o.marks&&o.marks(iso)?'mark':''].filter(Boolean).join(' ');
+      h+=`<button class="${cls}" data-d="${iso}" aria-label="${dayTH(iso)}"${d===1&&lead?` style="grid-column-start:${lead+1}"`:''}>${d}</button>`; }
+    h+='</div>';
+    if(board) h+=o.hasMarks?'<div class="dp-hint">จุดสีส้ม = มีโปรที่สร้างเองในวันนั้น</div>':'';
+    else h+=`<div class="dp-hint">${!DP.start?'กดวันเริ่ม':!DP.end?'เริ่ม '+dayTH(DP.start)+' · กดวันสิ้นสุด':rangeTH(DP.start,DP.end)}</div>`; }
+  h+=board?'<div class="dp-f"><button data-p="today">วันนี้</button><button data-p="all" class="ok">ดูทั้งเดือน</button></div>'
+          :'<div class="dp-f"><button data-p="today">วันนี้</button><button data-p="week">7 วัน</button><button data-p="month">ทั้งเดือน</button><button data-p="clear">ล้าง</button><button data-p="ok" class="ok">ตกลง</button></div>';
+  el.innerHTML=h;
+  const r=anchor.getBoundingClientRect(), w=el.offsetWidth, H=el.offsetHeight, vw=document.documentElement.clientWidth, vh=window.innerHeight;
+  el.style.left=Math.max(8,Math.min(r.left+(board?r.width/2-w/2:0),vw-w-8))+'px';
+  el.style.top=Math.max(8,r.bottom+6+H<=vh-8?r.bottom+6:(r.top-6-H>=8?r.top-6-H:vh-H-8))+'px';
+  el.onclick=e=>{ const b=e.target.closest('button'); if(!b||!DP)return; const D=b.dataset;
+    const send=()=>o.onChange({start:DP.start,end:DP.end}), setR=(x,z)=>{ DP.start=x; DP.end=z; if(x)DP.m=x.slice(0,7); DP.view='days'; send(); drawCal(); };
+    if(D.v){ DP.view=D.v; drawCal(); }
+    else if(D.n){ DP.m=shiftMonth(DP.m,+D.n*(DP.view==='months'?12:1)); drawCal(); }
+    else if(D.m){ if(board){ closeCal(); o.onChange({month:D.m,day:''}); } else { DP.m=D.m; DP.view='days'; drawCal(); } }
+    else if(D.d){ if(board){ closeCal(); o.onChange({month:D.d.slice(0,7),day:D.d}); }
+      else if(!DP.start||DP.end) setR(D.d,''); else if(D.d<DP.start) setR(D.d,DP.start); else setR(DP.start,D.d); }
+    else if(D.p==='ok') closeCal();
+    else if(D.p==='all'){ const k=DP.m; closeCal(); o.onChange({month:k,day:''}); }
+    else if(D.p==='today'){ const t=isoOf(new Date()); if(board){ closeCal(); o.onChange({month:t.slice(0,7),day:t}); } else setR(t,t); }
+    else if(D.p==='week'){ const t=DP.start||isoOf(new Date()); setR(t,shiftDay(t,6)); }
+    else if(D.p==='month'){ const [yy,mo]=dParts(DP.m); setR(DP.m+'-01',DP.m+'-'+new Date(yy,mo,0).getDate()); }
+    else if(D.p==='clear') setR('',''); }; }
+function setBoardDate(month,day){ MONTH=month; DAY=day||''; renderMonthSel(); updateHiddenBtn(); renderChips(); rerender(); }
+function renderMonthSel(){ const b=$('#dateBtn'); if(!b)return; b.textContent=(DAY?dayTH(DAY):monthLabel(MONTH))+' ▾';
+  const i=$('#dayInfo'); i.classList.toggle('hidden',!DAY);
+  if(DAY){ i.innerHTML=`<span>โปรที่สร้างเองแสดงเฉพาะที่ใช้ได้วันที่ <b>${dayTH(DAY)}</b> ส่วนรายการจากชีตไม่มีวันที่กำกับ จึงแสดงทั้งเดือน</span><button type="button">ดูทั้งเดือน</button>`; i.querySelector('button').onclick=()=>setBoardDate(MONTH,''); } }
+$('#dateBtn').addEventListener('click',e=>{ const own=ITEMS.filter(it=>it.custom&&it.start); openCal(e.currentTarget,{mode:'board',month:MONTH,day:DAY,hasMarks:own.length>0,marks:iso=>own.some(it=>it.end?runsIn(it,iso,iso):it.start===iso),onChange:v=>setBoardDate(v.month,v.day)}); });
+const stepDate=n=>{ if(DAY){ const d=shiftDay(DAY,n); setBoardDate(d.slice(0,7),d); } else setBoardDate(shiftMonth(MONTH,n),''); };
+$('#datePrev').addEventListener('click',()=>stepDate(-1)); $('#dateNext').addEventListener('click',()=>stepDate(1));
 const baseOf=it=>it.full>0?it.full:(it.prices.AWO||0);          // reference price: full, else AWO
 const saveOf=it=>{const b=baseOf(it),n=it.prices[SEL];return b>0&&n>0?b-n:0;};
 const tile=(k,v,s)=>`<div class="ktile"><div class="kk">${esc(k)}</div><div class="kv">${v}</div><div class="ks" title="${esc(s)}">${esc(s)}</div></div>`;
@@ -951,9 +1070,9 @@ function renderCards(){
   buildAutoG();
   const cp=allCamps().find(c=>c.k===SEL)||CAMP[0];
   const s=SRCH.trim().toLowerCase();
-  const list=filtered().filter(it=>inCampaign(it) && (!s||it.name.toLowerCase().includes(s)||it.sku.toLowerCase().includes(s)||(it.q||'').includes(s)));
+  const list=filtered().filter(it=>inCampaign(it) && hitSrch(it));
   if(!list.length){ const monthHas=ITEMS.some(it=>inMonth(it));
-    $('#cards').innerHTML=`<div class="empty">${!monthHas?('ยังไม่มีโปรโมชันสำหรับ'+esc(monthLabel(MONTH))+' — กด “🧺 สร้างตะกร้า” หรือ “🏷️ สร้างโปรโมชัน” เพื่อเพิ่ม'):(s?'ไม่พบรายการที่ค้นหา':(SEL==='AWO'?'ยังไม่มีตะกร้า':'ยังไม่มีสินค้าในโปรฯ นี้ — ไปที่ AWO แล้วกด “➕ เพิ่มไปแคมเปญ” ที่การ์ด เพื่อคัดลอกสินค้ามาที่นี่'))}</div>`; return; }
+    $('#cards').innerHTML=`<div class="empty">${!monthHas?('ยังไม่มีโปรโมชันสำหรับ'+esc(monthLabel(MONTH))+' — กด “＋ สร้างโปรโมชัน” เพื่อเพิ่ม'):(s?'ไม่พบรายการที่ค้นหา':(SEL==='AWO'?'ยังไม่มีตะกร้า':'ยังไม่มีสินค้าในโปรฯ นี้ — ไปที่ AWO แล้วกด “➕ เพิ่มไปแคมเปญ” ที่การ์ด เพื่อคัดลอกสินค้ามาที่นี่'))}</div>`; return; }
   const srt=(a,b)=>saveOf(b)-saveOf(a) || a.prices[SEL]-b.prices[SEL];
   const mine=list.filter(it=>it.custom).sort(srt), singles=list.filter(it=>!it.isSet&&!it.custom).sort(srt), sets=list.filter(it=>it.isSet&&!it.custom).sort(srt);
   let html='';
@@ -972,9 +1091,10 @@ function copyScript(it){
   try{ navigator.clipboard.writeText(s); }catch{}
 }
 
+const hitSrch=it=>{ const s=SRCH.trim().toLowerCase(); return !s||it.name.toLowerCase().includes(s)||(it.sku||'').toLowerCase().includes(s)||(it.q||'').includes(s); };
 function renderTable(){
   buildAutoG();
-  const list=filtered();
+  const list=filtered().filter(hitSrch);
   const head=`<tr><th class="l">สินค้า</th><th>SKU</th><th>ราคาเต็ม</th>`+
     allCamps().map(c=>`<th style="color:${c.c}">${esc(c.k)}</th>`).join('')+
     `<th>GWP</th><th class="l" style="left:auto;position:static">Remark</th></tr>`;
@@ -1106,7 +1226,7 @@ $('#cards').addEventListener('change',e=>{ const sel=e.target.closest('select[da
 $('#cards').addEventListener('keydown',e=>{ if(!PENDING)return; const inp=e.target.closest('.pbin'); if(!inp)return;
   if(e.key==='Enter'){ e.preventDefault(); const ok=inp.parentElement.querySelector('[data-act="pbok"]'); if(ok)ok.click(); }
   else if(e.key==='Escape'){ e.preventDefault(); PENDING=null; renderCards(); } });
-$('#mainSrch').addEventListener('input',e=>{ SRCH=e.target.value; renderCards(); });
+$('#mainSrch').addEventListener('input',e=>{ SRCH=e.target.value; rerender(); });
 $('#hiddenBtn').addEventListener('click',()=>{ showHidden=!showHidden; $('#hiddenBtn').classList.toggle('on',showHidden); rerender(); });
 function updateHiddenBtn(){ const n=ITEMS.filter(it=>inMonth(it)&&isHidden(it)).length; const el=$('#hiddenCount'); if(el) el.textContent=n?'('+n+')':''; }
 $('#exportBtn').addEventListener('click',()=>{ const ls={}; for(const k in IMG){ if(IMG[k]&&IMG[k]!==PROMO_IMG[k]) ls[k]=IMG[k]; }
@@ -1122,29 +1242,11 @@ function baseList(){ return BASE_NAMES.map(showName).map(bn=>{ const nb=normNm(b
 // ── create-promo composer (2-col, modern image picker) ──
 let WZ=null;
 function dRange(s,e){ const f=x=>{ if(!x)return''; const p=x.split('-'); return p.length===3?(+p[2]+'/'+ +p[1]):x; }; if(!s)return''; return (e&&e!==s)?f(s)+'–'+f(e):f(s); }
-function injectDateStyle(){ if(document.getElementById('cdateStyle'))return; const s=document.createElement('style'); s.id='cdateStyle'; s.textContent=`
-.cdwrap{position:relative;width:100%}
-.cdwrap input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;margin:0;border:0;padding:0}
-.cdwrap input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer;opacity:0}
-.cdface{display:flex;align-items:center;min-height:46px;border:1.5px solid var(--line-2);border-radius:12px;padding:0 42px 0 14px;background:var(--surface);color:var(--ink);font-size:14.5px;font-weight:700;transition:border-color .15s,box-shadow .15s}
-.cdwrap:hover .cdface{border-color:var(--accent)}
-.cdwrap input[type=date]:focus + .cdface{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
-.cdface.ph{color:var(--muted);font-weight:500}
-.cdico{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none;z-index:1;opacity:.9}
-`; document.head.appendChild(s); }
-function faceText(id){ const inp=document.getElementById(id), face=document.getElementById(id+'Face'); if(!inp||!face)return; const v=inp.value;
-  if(!v){ face.textContent='เลือกวันที่'; face.classList.add('ph'); return; } face.classList.remove('ph');
-  const p=v.split('-'), mm=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  face.textContent = p.length===3 ? (+p[2]+' '+mm[+p[1]-1]+' '+p[0]) : v; }
-function wireDate(id){ const inp=document.getElementById(id); if(!inp)return; const open=()=>{ try{ inp.showPicker&&inp.showPicker(); }catch(e){} };
-  inp.addEventListener('click',open);
-  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
-  inp.addEventListener('change',()=>{ faceText(id); renderPrev(); });
-  inp.addEventListener('input',()=>{ faceText(id); renderPrev(); });
-  faceText(id); }
-function closeComposer(){ const ov=document.getElementById('pkov'); if(ov)ov.remove(); $('#composer').classList.add('hidden'); }
-function compItems(){ return WZ.items.filter(it=> it.manual ? ((it.name||'').trim()||it.img) : true).map(it=>({name:(it.name||'').trim()||'สินค้าใหม่',full:it.full||0,awo:it.awo||0,img:it.img||'',qty:Math.max(1,it.qty||1),manual:it.manual})); }
-const compName=items=>items.map(p=>`${p.name} x${p.qty}`).join(' + ');
+function closeComposer(){ closeCal(); const ov=document.getElementById('pkov'); if(ov)ov.remove(); $('#composer').classList.add('hidden'); }
+const touchItems=()=>{ WZ.auto=false; };
+function compItems(){ if(!WZ.items.length&&WZ.coverImg&&WZ.name.trim()) return [{name:WZ.name.trim(),full:0,awo:0,img:WZ.coverImg,qty:1,manual:true}];   // picture + name only
+  return WZ.items.filter(it=> it.manual ? ((it.name||'').trim()||it.img) : true).map(it=>({name:(it.name||'').trim()||'สินค้าใหม่',full:it.full||0,awo:it.awo||0,img:it.img||'',qty:Math.max(1,it.qty||1),manual:it.manual})); }
+const compName=items=>(WZ&&WZ.name.trim())||items.map(p=>`${p.name} x${p.qty}`).join(' + ');
 const compSums=items=>({ full:items.reduce((s,p)=>s+(p.full||0)*p.qty,0), awo:items.reduce((s,p)=>s+(p.awo||0)*p.qty,0) });
 function openComposer(mode){
   mode = mode || 'promo';
@@ -1159,25 +1261,25 @@ function openComposer(mode){
     return;
   }
   body.classList.remove('hidden'); foot.classList.remove('hidden'); rec.classList.add('hidden');
-  WZ={ base:baseList(), items:[], giftImg:'', coverImg:'', scope:'items', mode };
+  WZ={ base:baseList(), items:[], giftImg:'', coverImg:'', mainName:'', name:'', auto:false, scope:'items', mode };
   const T=$('#compTitle'); if(T)T.textContent = mode==='basket' ? 'สร้างตะกร้า / เซ็ต' : 'สร้างโปรโมชัน';
-  const S=$('#compSub'); if(S)S.textContent = mode==='basket' ? 'เลือกสินค้า → ตั้งราคา → เพิ่มลงบอร์ด (ตะกร้า/เซ็ต)' : 'เลือกหัวข้อโปร → เลือก/กรอกสินค้า → ตั้งราคา → เพิ่มลงบอร์ด';
+  const S=$('#compSub'); if(S)S.textContent = mode==='basket' ? 'รูปหลัก → ของในตะกร้า → ราคา → วันที่' : 'รูปหลัก → ของในตะกร้า → ราคา → วันที่';
   $('#ccolR').innerHTML=`
     ${mode==='promo'?`<div class="complbl">หัวข้อโปร (แคมเปญ)</div><label class="wf"><span>โปรนี้อยู่ในแคมเปญไหน</span><select id="cTopic"></select></label>`:''}
-    <div class="complbl">2. ราคา</div>
+    <div class="complbl">4. ราคา</div>
     <div class="cgrid2"><label class="wf" style="margin:0"><span>ราคาเต็มรวม (บาท)</span><input id="cFull" type="number" min="0"></label><label class="wf" style="margin:0"><span>ราคาโปร (บาท)</span><input id="cPromo" type="number" min="0"></label></div>
     <div class="muted" style="font-size:11px;margin:5px 0 13px">เว้นว่างได้ ระบบใช้ราคารวมจากสินค้าที่เลือกให้</div>
     <label class="wf"><span>ของแถม (GWP) — ไม่บังคับ</span><input id="cGwp" type="text" placeholder="เช่น ซื้อครบ 499 แถม sticker 1 ชิ้น"></label>
     <div class="wf"><span>รูปของแถม — ไม่บังคับ</span><div class="wgift" id="giftWrap"></div></div>
     <label class="wf"><span>หมายเหตุ — ไม่บังคับ</span><input id="cRemark" type="text" placeholder="เช่น only live"></label>
-    <div class="complbl">3. ช่วงเวลาโปรโมชัน</div>
-    <label class="wf"><span>เดือนที่แสดงบนบอร์ด</span><select id="cMonth"></select></label>
-    <div class="cgrid2"><label class="wf" style="margin:0"><span>วันเริ่ม — ไม่บังคับ</span><div class="cdwrap" id="cStartWrap"><input id="cStart" type="date"><span class="cdface" id="cStartFace"></span><span class="cdico">📅</span></div></label><label class="wf" style="margin:0"><span>วันสิ้นสุด — ไม่บังคับ</span><div class="cdwrap" id="cEndWrap"><input id="cEnd" type="date"><span class="cdface" id="cEndFace"></span><span class="cdico">📅</span></div></label></div>
+    <div class="complbl">5. ช่วงเวลาโปรโมชัน</div>
+    <button type="button" class="dfield" id="cDates"></button><input type="hidden" id="cStart"><input type="hidden" id="cEnd">
+    <div style="height:16px"></div>
     <div class="complbl">ตัวอย่างโปรฯ</div><div id="cpv"></div>`;
-  injectDateStyle();
-  $('#cMonth').innerHTML=cMonthOptions().map(k=>`<option value="${k}" ${k===(MONTH||SHEET_MONTH)?'selected':''}>${esc(monthLabel(k))}</option>`).join('');
+
   $('#cFull').addEventListener('input',renderPrev); $('#cPromo').addEventListener('input',renderPrev); $('#cGwp').addEventListener('input',renderPrev);
-  wireDate('cStart'); wireDate('cEnd');
+  const dface=()=>{ const a=$('#cStart').value,b=$('#cEnd').value,el=$('#cDates'); el.classList.toggle('ph',!a); el.innerHTML=CAL_ICO+`<span>${a?esc(rangeTH(a,b)):'ไม่กำหนดวัน · แสดงใน'+esc(monthLabel(MONTH||SHEET_MONTH))}</span>`; };
+  $('#cDates').addEventListener('click',e=>openCal(e.currentTarget,{mode:'range',month:MONTH||SHEET_MONTH,start:$('#cStart').value,end:$('#cEnd').value,onChange:v=>{ $('#cStart').value=v.start; $('#cEnd').value=v.end; dface(); renderPrev(); }})); dface();
   if(mode==='promo'){ const sel=$('#cTopic'); const fill=()=>{ sel.innerHTML=allCamps().map(c=>`<option value="${esc(c.k)}">${esc(c.k)}</option>`).join('')+`<option value="__new__">＋ เพิ่มหัวข้อใหม่…</option>`; };
     fill(); sel.value=(SEL&&SEL!=='AWO')?SEL:((allCamps().find(c=>c.k!=='AWO')||{}).k||'AWO');
     sel.addEventListener('change',()=>{ if(sel.value==='__new__'){ const name=(prompt('ชื่อหัวข้อโปรใหม่ (เช่น 11.11, Flash เสริม)')||'').trim();
@@ -1192,19 +1294,23 @@ function renderLeft(){ const el=$('#ccolL'); const store=WZ.scope==='store';
   if(store){
     el.innerHTML=tog+`<div class="muted" style="font-size:12.5px;line-height:1.65;border:1px dashed var(--line);border-radius:12px;padding:14px">🛍️ โปรนี้ใช้กับ <b style="color:var(--ink)">ทั้งร้าน</b> — ไม่ต้องเลือกสินค้า<br>แค่ตั้ง <b>ราคา/ส่วนลด</b> · ของแถม · <b>ช่วงเวลา</b> ทางด้านขวา แล้วกด “เพิ่มลงบอร์ด”<br><span style="font-size:11.5px;opacity:.85">เช่น “ลดทั้งร้าน 15%” · “ซื้อครบ 499 ลด 50” · “ส่งฟรีทั้งร้าน”</span></div>`;
   }else{
-    el.innerHTML=tog+`<div class="complbl">เลือกสินค้า (สูงสุด 5)</div>`+
+    el.innerHTML=tog+`<div class="complbl">2. รูปหลัก</div>
+      <div class="mainpic"><button type="button" class="mp ${WZ.coverImg?'has':''}" id="mpPick" title="เลือกรูปหลัก">${WZ.coverImg?`<img src="${esc(thumbUrl(WZ.coverImg))}" alt="">`:'เลือก<br>รูปหลัก'}</button>
+        <div class="mpb"><button class="btnghost" id="mpPick2">🖼️ เลือกจากสินค้าในบอร์ด</button><label class="btnghost" style="cursor:pointer">📁 เพิ่มรูปจากเครื่อง<input id="cCoverFile" type="file" accept="image/*" style="display:none"></label>${WZ.coverImg?'<button class="btnghost" id="cCoverDel">ลบรูป</button>':''}</div></div>
+      <label class="wf"><span>ชื่อโปร — ไม่บังคับ</span><input id="cName" type="text" value="${esc(WZ.name)}" placeholder="เว้นว่าง = ใช้ชื่อสินค้าข้างใน"></label>
+      <div class="complbl">3. ของในตะกร้า (สูงสุด 5)</div>${WZ.auto?`<div class="cnote">เติมของข้างในและราคาจาก “${esc(WZ.mainName)}” ให้แล้ว แก้ได้ตามต้องการ</div>`:''}`+
       (WZ.items.length ? WZ.items.map((it,i)=> it.manual
         ? `<div class="crow2">${it.img?`<div class="wimg"><img src="${esc(it.img)}"></div>`:''}<input class="mtext" data-mi="${i}" value="${esc(it.name)}" placeholder="พิมพ์ชื่อสินค้าเอง..."><input class="cq" type="number" min="1" data-q="${i}" value="${it.qty}"><button class="rx" data-rm="${i}">✕</button></div>`
         : `<div class="selrow2"><div class="wimg">${it.img?`<img src="${esc(thumbUrl(it.img))}">`:'📷'}</div><div class="snm">${esc(it.name)}</div><input class="cq" type="number" min="1" data-q="${i}" value="${it.qty}"><button class="rx" data-rm="${i}">✕</button></div>`
-      ).join('') : '<div class="muted" style="font-size:12px;margin-bottom:10px">ยังไม่ได้เลือกสินค้า — กด “🖼️ เลือกสินค้า” เพื่อเลือกจากรูป</div>')+
-      `<div class="caddbtns">${WZ.items.length<5?'<button class="btnghost" id="addPick">🖼️ เลือกสินค้า</button><button class="btnghost" id="addManualRow">✏️ กรอกเอง</button>':'<span class="muted" style="font-size:11.5px">ครบ 5 รายการแล้ว</span>'}</div>
-      <div class="complbl" style="margin-top:18px">รูปปกตะกร้า — ไม่บังคับ</div><div class="wgift">${WZ.coverImg?`<img src="${esc(WZ.coverImg)}">`:'<div class="ph">🖼️</div>'}<label class="btnghost" style="cursor:pointer">${WZ.coverImg?'เปลี่ยนรูป':'📁 เพิ่มรูปจากเครื่อง'}<input id="cCoverFile" type="file" accept="image/*" style="display:none"></label>${WZ.coverImg?'<button class="btnghost" id="cCoverDel">ลบรูป</button>':''}</div>
-      <div class="muted" style="font-size:11px;margin-top:5px">ถ้าไม่ใส่ จะใช้รูปสินค้าชิ้นแรก</div>`;
-    $('#cCoverFile').addEventListener('change',async e=>{ const u=(await readImages(e.target,1))[0]; if(u){ WZ.coverImg=u; renderLeft(); renderPrev(); } });
+      ).join('') : '<div class="muted" style="font-size:12px;margin-bottom:10px">ยังไม่มีของข้างใน กด “เพิ่มสินค้า” เพื่อเลือกได้หลายชิ้น</div>')+
+      `<div class="caddbtns">${WZ.items.length<5?'<button class="btnghost" id="addPick">＋ เพิ่มสินค้า</button><button class="btnghost" id="addManualRow">✏️ กรอกเอง</button>':'<span class="muted" style="font-size:11.5px">ครบ 5 รายการแล้ว</span>'}</div>`;
+    $('#cCoverFile').addEventListener('change',async e=>{ const u=(await readImages(e.target,1))[0]; if(u) setCover(u); });
+    $('#mpPick').addEventListener('click',()=>openCompPick('main')); $('#mpPick2').addEventListener('click',()=>openCompPick('main'));
+    $('#cName').addEventListener('input',e=>{ WZ.name=e.target.value; renderPrev(); });
     const cd=$('#cCoverDel'); if(cd)cd.addEventListener('click',()=>{ WZ.coverImg=''; renderLeft(); renderPrev(); });
-    el.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('input',()=>{ WZ.items[+q.dataset.q].qty=Math.max(1,+q.value||1); renderPrev(); }));
+    el.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('input',()=>{ WZ.items[+q.dataset.q].qty=Math.max(1,+q.value||1); touchItems(); renderPrev(); }));
     el.querySelectorAll('[data-mi]').forEach(t=>t.addEventListener('input',()=>{ WZ.items[+t.dataset.mi].name=t.value; renderPrev(); }));
-    el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{ WZ.items.splice(+b.dataset.rm,1); renderLeft(); renderPrev(); }));
+    el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{ WZ.items.splice(+b.dataset.rm,1); touchItems(); renderLeft(); renderPrev(); }));
     const ap=$('#addPick'); if(ap)ap.addEventListener('click',openCompPick);
     const am=$('#addManualRow'); if(am)am.addEventListener('click',()=>{ WZ.items.push({name:'',qty:1,manual:true}); renderLeft(); const ms=$('#ccolL').querySelectorAll('.mtext'); if(ms.length)ms[ms.length-1].focus(); });
   }
@@ -1217,13 +1323,21 @@ async function readImages(input,max){ const files=[...(input.files||[])]; input.
   if(bad.length) alert('เปิดรูปนี้ไม่ได้ (ใช้ไฟล์ JPG หรือ PNG):\n'+bad.join('\n'));
   if(files.length>max) alert('เพิ่มได้อีก '+max+' รูป (สูงสุด 5 รายการต่อโปร)');
   return out; }
-async function pkUpload(e){ const left=5-WZ.items.length; if(left<=0){ e.target.value=''; alert('เลือกได้สูงสุด 5 รายการ'); return; }
+async function pkUpload(e){ if(WZ.pick==='main'){ const u=(await readImages(e.target,1))[0]; if(u)setCover(u); return; }
+  touchItems(); const left=5-WZ.items.length; if(left<=0){ e.target.value=''; alert('เลือกได้สูงสุด 5 รายการ'); return; }
   const imgs=await readImages(e.target,left); if(!imgs.length)return;
   imgs.forEach(img=>WZ.items.push({name:'',qty:1,manual:true,img})); renderPkGrid();
   const el=[...document.querySelectorAll('#pkGrid .pkname')].find(x=>!x.value); if(el){ $('#pkGrid').scrollTop=0; el.focus(); } }
-function openCompPick(){
+function setCover(u){ WZ.coverImg=u; const ov=$('#pkov'); if(ov)ov.remove(); renderLeft(); renderPrev(); }
+// main picture taken from a board card: if the contents are still empty (or were filled this way), fill them from that card
+function pickMain(uid){ const it=ITEMS.find(x=>x.uid===uid); if(!it)return;
+  if(!WZ.items.length||WZ.auto){ const src=it.isSet&&it.parts&&it.parts.length?it.parts:[{name:it.name,qty:1,img:displayImg(it)}];
+    WZ.items=src.slice(0,5).map(p=>{ const b=WZ.base.find(x=>normNm(x.name)===normNm(p.name)); return b?{name:b.name,full:b.full,awo:b.awo,img:b.img,qty:p.qty||1}:{name:p.name,qty:p.qty||1,manual:true,img:p.img||''}; });
+    WZ.auto=true; WZ.mainName=it.name; WZ.name=it.isSet?it.name:''; $('#cFull').value=it.full||''; $('#cPromo').value=campPrice(it,($('#cTopic')&&$('#cTopic').value)||'AWO')||''; }
+  setCover(displayImg(it)); }
+function openCompPick(kind){ kind=kind==='main'?'main':'items'; WZ.pick=kind; const main=kind==='main';
   const ov=document.createElement('div'); ov.className='pkov'; ov.id='pkov';
-  ov.innerHTML=`<div class="pkhead"><b style="font-size:14px;white-space:nowrap">เลือกสินค้า</b><input id="pkSearch" class="srch" style="flex:1" placeholder="🔍 ค้นหาสินค้า..."><label class="pkup">📁 เพิ่มรูปจากเครื่อง<input id="pkFile" type="file" accept="image/*" multiple></label><button class="xbtn" id="pkX">✕</button></div><div class="pkgrid" id="pkGrid"></div><div class="pkfoot"><button class="cadd" id="pkDone" style="width:100%">เสร็จ (เลือกแล้ว <span id="pkCnt">0</span>)</button></div>`;
+  ov.innerHTML=`<div class="pkhead"><b style="font-size:14px;white-space:nowrap">${main?'เลือกรูปหลัก':'เลือกของในตะกร้า'}</b><input id="pkSearch" class="srch" style="flex:1" placeholder="🔍 ค้นหาสินค้า..."><label class="pkup">📁 เพิ่มรูปจากเครื่อง<input id="pkFile" type="file" accept="image/*" ${main?'':'multiple'}></label><button class="xbtn" id="pkX">✕</button></div><div class="pkgrid" id="pkGrid"></div><div class="pkfoot ${main?'hidden':''}"><button class="cadd" id="pkDone" style="width:100%">เสร็จ (เลือกแล้ว <span id="pkCnt">0</span>)</button></div>`;
   $('#composer .sheet').appendChild(ov);
   $('#pkSearch').addEventListener('input',renderPkGrid); $('#pkFile').addEventListener('change',pkUpload);
   $('#pkX').addEventListener('click',closeCompPick); $('#pkDone').addEventListener('click',closeCompPick);
@@ -1235,10 +1349,14 @@ function pkGroups(){ const sb=$('#pkSearch'); const q=((sb&&sb.value)||'').trim(
   WZ.base.forEach(p=>{ if(q && !((p.name||'').toLowerCase().includes(q) || (p.family||'').toLowerCase().includes(q))) return;
     const k=p.family||p.name; if(!map.has(k)) map.set(k,{family:k,img:'',variants:[]}); const g=map.get(k); if(!g.img&&p.img)g.img=p.img; g.variants.push(p); });
   return [...map.values()]; }
-function togglePick(name){ const p=WZ.base.find(x=>x.name===name); if(!p)return; const ex=WZ.items.find(it=>!it.manual&&it.name===name);
+function togglePick(name){ touchItems(); const p=WZ.base.find(x=>x.name===name); if(!p)return; const ex=WZ.items.find(it=>!it.manual&&it.name===name);
   if(ex){ WZ.items=WZ.items.filter(x=>x!==ex); } else { if(WZ.items.length>=5){alert('เลือกได้สูงสุด 5 รายการ');return;} WZ.items.push({name:p.name,full:p.full,awo:p.awo,img:p.img,qty:1}); }
   renderPkGrid(); }
-function renderPkGrid(){ const groups=pkGroups(); const shown=groups.slice(0,120);
+function renderPkGrid(){
+  if(WZ.pick==='main'){ const q=(($('#pkSearch')||{}).value||'').trim().toLowerCase(), L=ITEMS.filter(it=>displayImg(it)&&(!q||it.name.toLowerCase().includes(q)||(it.sku||'').toLowerCase().includes(q)||(it.q||'').includes(q))).sort((a,b)=>(b.isSet?1:0)-(a.isSet?1:0));
+    $('#pkGrid').innerHTML=L.map(it=>`<div class="pkcard" data-main="${esc(it.uid)}"><div class="pkimg"><img src="${esc(thumbUrl(displayImg(it)))}" loading="lazy"></div><div class="pknm">${esc(it.name)}</div></div>`).join('')||'<div class="muted" style="width:100%;padding:12px">ไม่พบสินค้า</div>';
+    $('#pkGrid').querySelectorAll('[data-main]').forEach(c=>c.addEventListener('click',()=>pickMain(c.dataset.main))); return; }
+  const groups=pkGroups(); const shown=groups.slice(0,120);
   const sel=new Set(WZ.items.filter(it=>!it.manual).map(it=>it.name)); const cnt=$('#pkCnt'); if(cnt)cnt.textContent=WZ.items.length;
   const own=WZ.items.map((it,i)=>({it,i})).filter(o=>o.it.manual&&o.it.img);
   $('#pkGrid').innerHTML=own.map(({it,i})=>`<div class="pkcard on own"><div class="pkimg"><img src="${esc(it.img)}"></div><input class="pkname" data-own="${i}" value="${esc(it.name)}" placeholder="ใส่ชื่อสินค้า"><button class="pkdel" data-owndel="${i}" title="เอารูปนี้ออก">✕</button></div>`).join('')+shown.map(g=>{
@@ -1249,7 +1367,7 @@ function renderPkGrid(){ const groups=pkGroups(); const shown=groups.slice(0,120
     return `<div class="pkcard ${anySel?'on':''}"><div class="pkimg">${imgTag}</div><div class="pknm">${esc(g.family)}</div><div class="pklbl">ตัวเลือก (${g.variants.length})</div><div class="pkopts">${g.variants.map(v=>{const on=sel.has(v.name); const lab=v.variant||'เลือก'; return `<button class="pkopt ${on?'on':''}" data-name="${esc(v.name)}" title="${esc(v.variant||v.name)}">${on?'✓ ':''}${esc(lab)}</button>`;}).join('')}</div></div>`;
   }).join('') + (!groups.length?'<div class="muted" style="flex-basis:100%;width:100%;padding:12px">ไม่พบสินค้า</div>':(groups.length>shown.length?`<div class="muted" style="flex-basis:100%;width:100%;font-size:11px;padding:4px">แสดง 120 จาก ${groups.length} กลุ่ม — พิมพ์ค้นหาเพื่อแคบลง</div>`:''));
   $('#pkGrid').querySelectorAll('[data-own]').forEach(t=>t.addEventListener('input',()=>{ WZ.items[+t.dataset.own].name=t.value; }));
-  $('#pkGrid').querySelectorAll('[data-owndel]').forEach(b=>b.addEventListener('click',()=>{ WZ.items.splice(+b.dataset.owndel,1); renderPkGrid(); }));
+  $('#pkGrid').querySelectorAll('[data-owndel]').forEach(b=>b.addEventListener('click',()=>{ WZ.items.splice(+b.dataset.owndel,1); touchItems(); renderPkGrid(); }));
   $('#pkGrid').querySelectorAll('.pkcard[data-name]').forEach(c=>c.addEventListener('click',()=>togglePick(c.dataset.name)));
   $('#pkGrid').querySelectorAll('.pkopt[data-name]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();togglePick(b.dataset.name);}));
 }
@@ -1269,17 +1387,18 @@ function renderPrev(){ const store=WZ.scope==='store'; const items=compItems(); 
   }
   const full=num(fIn?fIn.value:0)||(own?0:sF), promo=num(pIn?pIn.value:0)||(own?0:sA), sv=full>promo?full-promo:0, pct=full>0?Math.round(sv/full*100):0, img=WZ.coverImg||(items[0]&&items[0].img);
   $('#cpv').innerHTML = items.length
-    ? `<div class="cprevcard" style="border:1px solid var(--line);border-radius:12px;background:var(--surface-2)">${img?`<img src="${esc(thumbUrl(img))}">`:'<div class="cph">📷</div>'}<div style="flex:1;min-width:0"><div class="cpn">${esc(compName(items))}</div><div class="cpp" style="color:var(--accent)">${fmt(promo)} ${full>promo?`<s class="muted">${fmt(full)}</s> <span class="save">-${pct}%</span>`:''}</div>${rg?`<div class="muted" style="font-size:12px;margin-top:3px">📅 ${esc(rg)}</div>`:''}${gwp?`<div class="muted" style="font-size:12px;margin-top:3px">🎁 ${esc(gwp)}</div>`:''}</div>${WZ.giftImg?`<img src="${WZ.giftImg}" style="width:48px;height:48px;border-radius:9px;object-fit:cover">`:''}</div>`
+    ? `<div class="cprevcard" style="border:1px solid var(--line);border-radius:12px;background:var(--surface-2)">${img?`<img src="${esc(thumbUrl(img))}">`:'<div class="cph">📷</div>'}<div style="flex:1;min-width:0"><div class="cpn">${esc(compName(items))}</div><div class="cpp" style="color:var(--accent)">${fmt(promo)} ${full>promo?`<s class="muted">${fmt(full)}</s> <span class="save">-${pct}%</span>`:''}</div>${rg?`<div class="muted" style="font-size:12px;margin-top:3px">📅 ${esc(rg)}</div>`:''}${gwp?`<div class="muted" style="font-size:12px;margin-top:3px">🎁 ${esc(gwp)}</div>`:''}<div class="pvin">${items.map(p=>`<span title="${esc(p.name)}">${p.img?`<img src="${esc(thumbUrl(p.img))}">`:'📦'}<b>×${p.qty}</b></span>`).join('')}</div></div>${WZ.giftImg?`<img src="${WZ.giftImg}" style="width:48px;height:48px;border-radius:9px;object-fit:cover">`:''}</div>`
     : '<div class="muted" style="padding:14px">เลือก/กรอกสินค้าอย่างน้อย 1 รายการ</div>'; }
 function addComposer(){ const store=WZ.scope==='store'; const items=compItems();
-  if(!store && !items.length){ alert('เลือก/กรอกสินค้าอย่างน้อย 1 รายการ'); return; }
+  if(!store && !items.length){ alert('เพิ่มของในตะกร้าอย่างน้อย 1 รายการ หรือใส่รูปหลักพร้อมชื่อโปร'); return; }
   const gwp=$('#cGwp').value.trim(), remark=$('#cRemark').value.trim();
   const own=!store&&items.some(p=>p.manual);
   if(!store&&WZ.items.some(it=>it.manual&&it.img&&!(it.name||'').trim())){ alert('ใส่ชื่อสินค้าให้รูปที่เพิ่มเข้ามาก่อน'); const m=[...document.querySelectorAll('#ccolL .mtext')].find(x=>!x.value.trim()); if(m)m.focus(); return; }
   if(own&&num($('#cPromo').value)<=0){ alert('สินค้าที่เพิ่มเองไม่มีราคาในระบบ — ใส่ “ราคาโปร” รวมของตะกร้านี้ก่อน'); $('#cPromo').focus(); return; }
+  if($('#cStart').value&&$('#cEnd').value&&$('#cEnd').value<$('#cStart').value){ alert('วันสิ้นสุดอยู่ก่อนวันเริ่ม'); return; }
   const {full:sF,awo:sA}=compSums(items); const full=num($('#cFull').value)||(store||own?0:sF), promo=num($('#cPromo').value)||(store?0:sA);
   if(store && promo<=0 && full<=0 && !gwp && !remark){ alert('ใส่ราคา/ส่วนลด หรือของแถม/หมายเหตุ สำหรับโปรทั้งร้าน'); return; }
-  const prices={}; CAMP.forEach(c=>prices[c.k]=promo); const cid='c'+Date.now(), mon=$('#cMonth').value||MONTH||SHEET_MONTH;
+  const prices={}; CAMP.forEach(c=>prices[c.k]=promo); const cid='c'+Date.now(), mon=($('#cStart').value||'').slice(0,7)||MONTH||SHEET_MONTH;
   const nm = store ? ('🛍️ '+(remark||'โปรทั้งร้าน')) : compName(items);
   const topic = (WZ.mode==='promo' && $('#cTopic')) ? $('#cTopic').value : '';
   const tTag = (topic && topic!=='__new__' && topic!=='AWO') ? topic : '';
@@ -1288,8 +1407,7 @@ function addComposer(){ const store=WZ.scope==='store'; const items=compItems();
     parts: store?[]:items.map(p=>({name:p.name,qty:p.qty,img:p.img||''})) };
   CUSTOM.push(item); if(!saveCustom()){ CUSTOM.pop(); alert('บันทึกไม่ได้ พื้นที่เก็บของเบราว์เซอร์เต็ม — ลบโปรที่สร้างเองหรือรูปเก่าที่ไม่ใช้ออกก่อน แล้วลองใหม่'); return; } ITEMS.push(item);
   if(tTag){ ASSIGN[item.uid]=Object.assign({}, ASSIGN[item.uid], {[tTag]: promo||0}); saveAssign(); SEL=tTag; }
-  MONTH=mon; closeComposer(); renderMonthSel(); renderChips(); renderCards(); }
-$('#newBasket').addEventListener('click',()=>openComposer('basket'));
+  MONTH=mon; DAY=''; closeComposer(); renderMonthSel(); renderChips(); renderCards(); }
 $('#newPromo').addEventListener('click',()=>openComposer('promo'));
 document.querySelectorAll('#compModes button').forEach(b=>b.addEventListener('click',()=>openComposer(b.dataset.cm)));
 $('#compX').addEventListener('click',closeComposer);
@@ -1317,7 +1435,7 @@ const cartSetPrice=()=>+CARTSET>0?+CARTSET:cartTotals(true).promo;
 function updateCartFab(){ const n=CART.reduce((s,c)=>s+(c.qty||1),0); const fab=$('#cartFab'); if(!fab)return;
   fab.querySelector('.cfab-n').textContent=n; fab.querySelector('.cfab-n').classList.toggle('hidden', n===0); fab.classList.remove('hidden'); }
 function openCart(){ cartOpen=true; $('#cartDrawer').classList.remove('hidden'); $('#cartOv').classList.remove('hidden'); document.body.classList.add('cart-lock'); renderCart(); }
-function closeCart(){ cartOpen=false; $('#cartDrawer').classList.add('hidden'); $('#cartOv').classList.add('hidden'); document.body.classList.remove('cart-lock'); }
+function closeCart(){ closeCal(); cartOpen=false; $('#cartDrawer').classList.add('hidden'); $('#cartOv').classList.add('hidden'); document.body.classList.remove('cart-lock'); }
 const campLabel=k=>k==='flash sale CEO live'?'⚡ Flash Sale':(k==='AWO'?'AWO (ปกติ)':k);
 function cartItemRow(c){ const lineFull=(+c.full||0)*(c.qty||1), line=(+c.price||0)*(c.qty||1), sv=lineFull>line?lineFull-line:0, pct=lineFull>0?Math.round(sv/lineFull*100):0, on=c.checked!==false;
   return `<div class="citem ${on?'':'off'}">
@@ -1341,7 +1459,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
     <div class="cset-grp"><span class="cset-lbl">ชนิดโปร</span><div class="ctypes">${typeBtns}</div></div>
     <label class="clive"><input type="checkbox" id="cLiveOnly" ${CARTLIVE?'checked':''}> 🔴 Live only</label>
     <div class="cset-grp"><span class="cset-lbl">ชื่อ</span><input class="cart-in" id="cartName" placeholder="(อัตโนมัติ)" value="${esc(CARTNAME)}" style="width:150px"></div>
-    <div class="cset-grp"><span class="cset-lbl">📅</span><input type="date" id="cartStart" value="${esc(CARTSTART)}"><span style="color:var(--muted)">→</span><input type="date" id="cartEnd" value="${esc(CARTEND)}"></div>
+    <div class="cset-grp"><span class="cset-lbl">วันที่</span><button type="button" class="dfield ${CARTSTART?'':'ph'}" id="cartDates">${CAL_ICO}<span>${CARTSTART?esc(rangeTH(CARTSTART,CARTEND)):'เลือกช่วงวันที่'}</span></button></div>
     ${CARTMODE==='set'&&cartChecked().length?`<div class="cset-grp"><span class="cset-lbl">💰 ราคาเซ็ตรวม</span><input type="number" min="0" id="cartSetPrice" class="cart-in" style="width:120px;text-align:right;font-weight:900" value="${esc(String(CARTSET||''))}" placeholder="${esc(String(cartTotals(true).promo||0))}"></div>`:''}`;
   if(!CART.length){ body.innerHTML=`<div class="cart-empty"><div class="ce-ico">🛒</div>ยังไม่มีสินค้าในตะกร้า<br><span>กด “ใส่ตะกร้า” ที่การ์ดสินค้าเพื่อเลือกเข้ามา</span><br><button type="button" onclick="closeCart()">เลือกสินค้า</button></div>`; }
   else { const sets=CART.filter(c=>c.isSet), singles=CART.filter(c=>!c.isSet); let h='';
@@ -1359,8 +1477,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
   setup.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{ CARTTYPE=b.dataset.ctype; saveCart(); renderCart(); });
   const lv=$('#cLiveOnly'); if(lv)lv.onchange=()=>{ CARTLIVE=lv.checked; saveCart(); };
   const nm=$('#cartName'); if(nm)nm.oninput=()=>{ CARTNAME=nm.value; saveCart(); };
-  const sd=$('#cartStart'); if(sd)sd.onchange=()=>{ CARTSTART=sd.value; saveCart(); };
-  const ed=$('#cartEnd'); if(ed)ed.onchange=()=>{ CARTEND=ed.value; saveCart(); };
+  const cd=$('#cartDates'); if(cd)cd.onclick=()=>openCal(cd,{mode:'range',month:MONTH||SHEET_MONTH,start:CARTSTART,end:CARTEND,onChange:v=>{ CARTSTART=v.start; CARTEND=v.end; saveCart(); cd.classList.toggle('ph',!v.start); cd.querySelector('span').textContent=v.start?rangeTH(v.start,v.end):'เลือกช่วงวันที่'; }});
   const sp=$('#cartSetPrice'); if(sp)sp.oninput=()=>{ CARTSET=Math.max(0,+sp.value||0); saveCart(); updateCartSums(); };
   // wiring — items
   body.querySelectorAll('[data-cprice]').forEach(i=>i.oninput=()=>{ const c=CART.find(x=>x.uid===i.dataset.cprice); if(c){ c.price=Math.max(0,+i.value||0); saveCart(); updateCartSums(); } });
@@ -1374,7 +1491,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
   const db=$('#cartDlBtn'); if(db)db.onclick=cartDownload;
 }
 function cartSave(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ — ติ๊กช่องสินค้าที่จะบันทึกก่อน'); return; }
-  const type=CARTTYPE, tTag=(type&&type!=='AWO')?type:'', remark=CARTLIVE?'only live':'', mon=MONTH||SHEET_MONTH, made=[];
+  const type=CARTTYPE, tTag=(type&&type!=='AWO')?type:'', remark=CARTLIVE?'only live':'', mon=(CARTSTART||'').slice(0,7)||MONTH||SHEET_MONTH, made=[];
   const mk=(nm,full,promo,isSet,autoImg,parts,sku)=>{ const prices={}; CAMP.forEach(c=>prices[c.k]=promo);
     const cid='c'+Date.now()+Math.random().toString(36).slice(2,6);
     const item={ uid:cid, name:nm, scope:'items', kind:CARTMODE==='set'?'basket':'promo', topic:tTag, sku:sku||'', full, prices, gwp:'', remark, giftImg:'', start:CARTSTART, end:CARTEND, isSet, pid:'', autoImg:autoImg||'', custom:true, cid, month:mon, parts:parts||[] };
@@ -1391,7 +1508,7 @@ function cartSave(){ const items=cartChecked(); if(!items.length){ alert('ยั
       const parts=(c.isSet&&c.parts&&c.parts.length)?c.parts:(qty>1?[{name:c.name,qty,img:c.img||''}]:[]);
       mk(nm, full, promo, isSet, c.img, parts, c.sku||''); });
   }
-  saveCustom(); saveAssign(); SEL=tTag||'AWO'; MONTH=mon;
+  saveCustom(); saveAssign(); SEL=tTag||'AWO'; MONTH=mon; DAY='';
   const n=made.length; CART=CART.filter(c=>c.checked===false); CARTSET=0; saveCart(); updateCartFab();  // saved items leave the cart (Shopee-style)
   renderMonthSel(); renderChips(); renderCards();
   if(CART.length){ renderCart(); } else { closeCart(); }
@@ -1461,7 +1578,7 @@ $('#typeTog').addEventListener('click',e=>{const b=e.target.closest('button');if
   renderChips();VIEW==='cards'?renderCards():renderTable();});
 $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   VIEW=b.dataset.v;[...$('#viewTog').children].forEach(x=>x.classList.toggle('on',x===b));applyView();});
-$('#monthSel').addEventListener('change',e=>{ MONTH=e.target.value; updateHiddenBtn(); renderChips(); VIEW==='cards'?renderCards():renderTable(); });
+
 
 (async()=>{try{ try{LINKS=await (await fetch('catalog-links.json?cb='+Date.now())).json();}catch{LINKS={};}
   await load(); loadImg(); loadPST(); loadPHID(); loadCustom(); loadGroups(); loadAssign(); loadCamps(); loadCart();
@@ -1471,7 +1588,7 @@ $('#monthSel').addEventListener('change',e=>{ MONTH=e.target.value; updateHidden
   MONTH=SHEET_MONTH;   // start on the sheet's month
   // default to the campaign with the most prices
   SEL='AWO';   // first page = AWO
-  $('#sub').textContent=`สรุปราคาโปรสำหรับไลฟ์ · เลือกช่วงแคมเปญด้านล่างเพื่อดูราคาของช่วงนั้น · กด "คัดลอกคำพูด" ไว้ใช้พูดตอนไลฟ์`;
+
   renderMonthSel();renderChips();renderCards();updateCount();updateHiddenBtn();updateCartFab();
   $('#msg').style.display='none';$('#result').hidden=false;
   // load the product catalog in the background, then repaint so catalog-fallback images fill in
