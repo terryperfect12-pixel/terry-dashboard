@@ -1345,25 +1345,62 @@ function cartSave(){ const items=cartChecked(); if(!items.length){ alert('ยั
   renderMonthSel(); renderChips(); renderCards();
   if(CART.length){ renderCart(); } else { closeCart(); }
   alert(`บันทึกลงบอร์ดแล้ว ${n} โปรฯ ✓\nดูได้ที่หัวข้อ “${tTag||'AWO'}” เดือน${monthLabel(mon)}`); }
-function cartDownload(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ'); return; }
-  const full=items.reduce((s,c)=>s+(+c.full||0)*(c.qty||1),0), promoSum=items.reduce((s,c)=>s+(+c.price||0)*(c.qty||1),0), saveSum=Math.max(0,full-promoSum);
-  const rg=dRange(CARTSTART,CARTEND), line='─'.repeat(30);
-  let s=`🛍️ โปรโมชัน Terry — ${CARTNAME.trim()||(CARTMODE==='set'?'เซ็ตโปรโมชัน':'โปรรายชิ้น')}\n`;
-  s+=`ชนิดโปร: ${campLabel(CARTTYPE)}${CARTLIVE?' · 🔴 เฉพาะในไลฟ์':''}\n`;
-  if(rg) s+=`📅 ${rg}\n`;
-  s+=`${line}\n`;
-  if(CARTMODE==='set'){ const promo=cartSetPrice(), pct=full>0?Math.round((full-promo)/full*100):0;
-    s+=`🧺 เซ็ต ${items.length} รายการ\n`; items.forEach(c=>{ s+=`   • ${c.name} ×${c.qty||1}\n`; });
-    s+=`\n💰 ราคาเซ็ต: ${fmt(promo)} บาท`; if(full>promo) s+=`  (ปกติ ${fmt(full)} · ลด ${fmt(full-promo)} = ${pct}%)`; s+='\n';
-  } else { items.forEach(c=>{ const f=+c.full||0, pr=+c.price||0, sv=f>pr?f-pr:0, pct=f>0?Math.round(sv/f*100):0;
-      s+=`🛍️ ${c.name}${(c.qty||1)>1?` ×${c.qty}`:''}\n   💰 ${fmt(pr)} บาท`; if(sv>0)s+=`  (ปกติ ${fmt(f)} ลด ${fmt(sv)} = ${pct}%)`; s+='\n'; });
-    s+=`\nรวมราคาโปร ${fmt(promoSum)} บาท · ประหยัด ${fmt(saveSum)} บาท\n`; }
-  s+=`${line}\n#TerryPromo #ไลฟ์`;
-  try{ const blob=new Blob([s],{type:'text/plain;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=url; a.download=`promo-terry-${(CARTNAME.trim()||'live').replace(/[^\wก-๙]+/g,'-')}-${new Date().toISOString().slice(0,10)}.txt`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }catch(err){ alert('ดาวน์โหลดไม่สำเร็จ: '+err); }
-  try{ navigator.clipboard.writeText(s); }catch{}
-  const b=$('#cartDlBtn'); if(b){ const t0=b.textContent; b.textContent='✓ ดาวน์โหลด + คัดลอกแล้ว'; setTimeout(()=>b.textContent=t0,1600); } }
+/* Download = one self-contained web page (promo-share-template.html + the ticked cart items, photos embedded) to send to other people.
+   Cards are written as finished markup, so previews that do not run scripts still show everything. */
+async function shareImg(src){                     // -> small square-ish JPEG data URL; falls back to the online link
+  if(!src) return {src:'',ok:true};
+  try{ const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),20000);
+    let blob; try{ const r=await fetch(src,{signal:ctl.signal}); if(!r.ok) throw new Error(r.status); blob=await r.blob(); } finally{ clearTimeout(t); }
+    const bmp=await createImageBitmap(blob), k=Math.min(1,640/Math.max(bmp.width,bmp.height)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bmp.width*k)); c.height=Math.max(1,Math.round(bmp.height*k));
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(bmp,0,0,c.width,c.height); if(bmp.close)bmp.close();
+    return {src:c.toDataURL('image/jpeg',.84),ok:true}; }
+  catch{ return {src,ok:src.startsWith('data:')}; } }
+function shareItems(){ const items=cartChecked();  // same grouping rules as cartSave
+  if(CARTMODE==='set'){ const f=items.reduce((s,c)=>s+(+c.full||0)*(c.qty||1),0);
+    return [{ id:'p1', set:true, n:items.map(c=>c.name+((c.qty||1)>1?' ×'+c.qty:'')).join(' + '), sku:'', f, p:cartSetPrice(),
+      cover:items.length===1?items[0].img:'', parts:items.map(c=>({name:c.name,qty:c.qty||1,img:c.img||''})) }]; }
+  return items.map((c,i)=>{ const q=c.qty||1; return { id:'p'+(i+1), set:!!c.isSet||q>1, n:c.name+(q>1?' ×'+q:''), sku:c.sku||'', f:(+c.full||0)*q, p:(+c.price||0)*q,
+      cover:c.img||'', parts:c.isSet?(c.parts||[]):[] }; }); }
+async function buildShareHtml(){
+  const its=shareItems(), dmy=s=>s?s.split('-').reverse().join('.'):'';
+  const camp=CARTTYPE==='flash sale CEO live'?'Flash Sale':(CARTTYPE==='AWO'?'':CARTTYPE);
+  const title=CARTNAME.trim()||(camp?'โปร '+camp:'โปรโมชัน TERRY');
+  const range=CARTSTART&&CARTEND?(CARTSTART===CARTEND?'เฉพาะวันที่ '+dmy(CARTEND):dmy(CARTSTART)+' – '+dmy(CARTEND)):(CARTEND?'ถึงวันที่ '+dmy(CARTEND):(CARTSTART?'เริ่มวันที่ '+dmy(CARTSTART):''));
+  const tr=await fetch('promo-share-template.html?cb='+Date.now()); if(!tr.ok) throw new Error('โหลดแม่แบบไม่ได้ ('+tr.status+')');
+  const tpl=await tr.text();
+  const useCombo=x=>!x.cover&&x.parts.some(p=>p.img), want=new Set();
+  its.forEach(x=>{ if(x.cover)want.add(x.cover); else x.parts.slice(0,4).forEach(p=>p.img&&want.add(p.img)); });
+  const urls=[...want], got=new Map(); let miss=0, next=0;
+  await Promise.all(Array.from({length:6},async()=>{ while(next<urls.length){ const u=urls[next++], r=await shareImg(u); got.set(u,r.src); if(!r.ok)miss++; } }));
+  const pct=x=>x.f>x.p&&x.p>0?Math.round((1-x.p/x.f)*100):0;
+  const off=x=>pct(x)?`<span class="off">-${pct(x)}%</span>`:'';
+  const pic=x=>{ if(useCombo(x)){ const ps=x.parts.slice(0,4); return `<div class="ph combo">${ps.map((p,i)=>`<div class="cell${ps.length%2&&i===ps.length-1?' wide':''}"${ps.length%2&&i===ps.length-1?' style="aspect-ratio:2"':''}>${p.img?`<img src="${esc(got.get(p.img))}" alt="${esc(p.name)}">`:esc(p.name)}<em>×${p.qty||1}</em></div>`).join('')}${off(x)}</div>`; }
+    return `<div class="ph">${x.cover?`<img src="${esc(got.get(x.cover))}" alt="${esc(x.n)}">`:'<div class="noimg">terry</div>'}${off(x)}</div>`; };
+  const card=x=>`<article class="card" data-id="${x.id}">${pic(x)}<div class="bd">${x.sku?`<p class="sku">${esc(x.sku)}</p>`:''}<h3>${esc(x.n)}</h3>${x.parts.length>1&&CARTMODE!=="set"?`<p class="in-set">ในเซ็ต: ${x.parts.map(p=>esc(p.name)+' ×'+(p.qty||1)).join(', ')}</p>`:''}<div class="pr"><b>${fmt(x.p)} บาท</b>${x.f>x.p?`<s aria-label="ราคาเต็ม">${fmt(x.f)}</s>`:''}</div>${x.f>x.p?`<p class="save">ประหยัด ${fmt(x.f-x.p)} บาท</p>`:''}<div class="act"></div></div></article>`;
+  const secs=[{id:'sets',t:'เซ็ตโปรโมชัน',l:its.filter(x=>x.set)},{id:'single',t:'สินค้าเดี่ยว',l:its.filter(x=>!x.set)}].filter(s=>s.l.length);
+  const maxOff=Math.max(0,...its.map(pct)), minP=Math.min(...its.map(x=>x.p));
+  const data={ key:'terry-share-'+Date.now().toString(36), title, range, start:CARTSTART, end:CARTEND, items:its.map(x=>({id:x.id,n:x.n,sku:x.sku,f:x.f,p:x.p})) };
+  const map={ TITLE:esc(title),
+    WHEN:(CARTSTART||CARTEND?'<span class="chip" id="left" hidden></span>':'')+(CARTLIVE?'<span class="chip live">เฉพาะในไลฟ์</span>':'')+(range?`<span>ราคาพิเศษ ${esc(range)}</span>`:''),
+    FIGS:`<div class="fig"><b>${its.length}</b><span>รายการโปร</span></div>${maxOff?`<div class="fig hot"><b>${maxOff}%</b><span>ลดสูงสุด</span></div>`:''}<div class="fig"><b>${fmt(minP)}</b><span>${its.length>1?'เริ่มต้น (บาท)':'บาท'}</span></div>`,
+    NAV:secs.length>1?`<nav class="nav" aria-label="หมวดโปรโมชัน">${secs.map(s=>`<a href="#${s.id}">${s.t} <small>${s.l.length}</small></a>`).join('')}</nav>`:'',
+    SHELF:secs.map(s=>`<section id="${s.id}"><div class="sh"><h2>${s.t}</h2></div><div class="grid${s.l.length<4?' few':''}${s.l.length===1?' one':''}">${s.l.map(card).join('')}</div></section>`).join(''),
+    NOTE:esc(title+(range?' · '+range:'')+(CARTLIVE?' · เฉพาะในไลฟ์':'')+' · ราคาที่ขีดฆ่าคือราคาปกติ'),
+    DATA:JSON.stringify(data).replace(/</g,'\\u003c') };
+  return { html:tpl.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in map?map[k]:m), title, miss }; }
+async function cartDownload(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ'); return; }
+  const noPrice=items.filter(c=>!(+c.price>0)); if(CARTMODE!=='set'&&noPrice.length){ alert('ยังไม่ได้ใส่ราคาโปร:\n'+noPrice.map(c=>'• '+c.name).join('\n')); return; }
+  if(CARTSTART&&CARTEND&&CARTEND<CARTSTART){ alert('วันสิ้นสุดอยู่ก่อนวันเริ่ม — แก้วันที่ก่อนดาวน์โหลด'); return; }
+  const btn=t=>{ const b=$('#cartDlBtn'); if(b){ b.textContent=t||'⬇️ ดาวน์โหลด'; b.disabled=!!t; } };
+  btn('กำลังสร้างไฟล์…');
+  try{ const {html,title,miss}=await buildShareHtml();
+    const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})), a=document.createElement('a'), d=new Date(), p2=n=>String(n).padStart(2,'0');
+    a.href=url; a.download=`TERRY-${title.replace(/[^\w.ก-๙]+/g,'-').replace(/^-+|-+$/g,'')}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.html`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000);
+    btn('✓ ได้ไฟล์แล้ว'); setTimeout(()=>btn(''),1800);
+    if(miss) alert(`ได้ไฟล์แล้ว แต่ฝังรูปไม่ได้ ${miss} รูป — คนเปิดต้องต่อเน็ตถึงจะเห็นรูปเหล่านั้น`);
+  }catch(err){ btn(''); alert('ดาวน์โหลดไม่สำเร็จ: '+((err&&err.message)||err)); } }
 $('#cartFab').addEventListener('click',openCart);
 $('#cartClose').addEventListener('click',closeCart);
 $('#cartOv').addEventListener('click',closeCart);
