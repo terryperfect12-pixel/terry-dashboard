@@ -286,8 +286,15 @@
   .selrow2 .rx{border:0;background:var(--surface-2);color:var(--muted);border-radius:8px;width:28px;height:32px;cursor:pointer;flex:none}
   .pkov{position:absolute;inset:0;background:var(--surface);z-index:5;display:flex;flex-direction:column;border-radius:16px}
   .pkhead{display:flex;gap:10px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
-  .pkgrid{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;align-content:start}
-  .pkcard{width:150px;flex:none;border:1.5px solid var(--line-2);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--surface);transition:.1s;position:relative}
+  .pkgrid{flex:1;overflow-y:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));grid-auto-rows:max-content;gap:12px;align-content:start}
+  .pktabs{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+  .pktabs button{flex:none;border:0;border-radius:9px;background:var(--surface-2);color:var(--ink-2);font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 13px;cursor:pointer}
+  .pktabs button.on{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+  .pktabs button span{font-weight:600;opacity:.75}
+  .pksec{grid-column:1/-1;font-size:13.5px;font-weight:800;color:var(--ink-2);margin-top:4px}
+  .pkpr{padding:0 7px 8px;font-size:12px;color:var(--muted)}
+  .pkpr b{font-size:14px;color:var(--ink)}
+  .pkcard{border:1.5px solid var(--line-2);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--surface);transition:.1s;position:relative}
   .pkup{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:9px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
   .pkup input{position:absolute;width:1px;height:1px;opacity:0}
   .pkup:focus-within{outline:2px solid var(--ink);outline-offset:2px}
@@ -300,13 +307,9 @@
   .pkimg{position:relative;width:100%;padding-top:100%;background:var(--surface-2);overflow:hidden}
   .pkimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .pkimg .pkemoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--muted)}
-  .pknm{font-size:11px;font-weight:700;line-height:1.25;padding:6px 7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
+  .pknm{font-size:12px;font-weight:700;line-height:1.25;padding:0 7px;margin:6px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
   .pkchk{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
   .pkfoot{padding:12px 16px;border-top:1px solid var(--line)}
-  .pklbl{font-size:9.5px;font-weight:800;color:var(--muted);padding:0 7px 2px}
-  .pkopts{display:flex;flex-wrap:wrap;gap:4px;padding:0 7px 8px}
-  .pkopt{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:7px;padding:3px 7px;font:inherit;font-size:10px;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pkopt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   @media(max-width:640px){ .compbody{grid-template-columns:1fr} .compleft{border-right:0;border-bottom:1px solid var(--line)} }
   .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}
   .sheet{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:100%;max-width:1480px;height:94vh;max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
@@ -828,10 +831,12 @@ async function load(){
   const gT=covG[COVER_TABS.indexOf(TIKTOK_TAB)]||[], HT=gT[0]||[], tc=re=>HT.findIndex(c=>re.test(String(c)));
   const cSku=tc(/SKU\s*ของผู้ขาย/i), cPrice=tc(/ราคาขาย/), cVar=tc(/ตัวเลือกสินค้า/), cImg=tc(/ภาพ/);
   if(cSku<0) throw new Error('อ่านแท็บ Terry tiktok ไม่ได้ (ไม่พบคอลัมน์ SKU ของผู้ขาย)');
-  const listed=new Map();
+  const listed=new Map(), free=new Map();
   for(const r of gT.slice(1)){ const pid=String(r[0]||'').trim(), title=String(r[1]||'').trim(), sku=normSku(r[cSku]);
+    if(sku&&/not for sale/i.test(title)&&!free.has(sku)) free.set(sku,{name:title.replace(/\(?\s*not for sale\s*\)?/i,'').trim().replace(/^(รับ|บ)?ฟรี!\s*/,''),sku,img:String(r[cImg]||'').trim()});
     if(!/^\d{10,}$/.test(pid)||!sku||/not for sale/i.test(title)) continue;      // skips the template's help rows and freebies
     if(!listed.has(sku)) listed.set(sku,[]); listed.get(sku).push({pid,title,price:num(r[cPrice]),variant:String(r[cVar]||'').trim(),img:String(r[cImg]||'').trim(),skuId:String(r[2]||'').trim()}); }
+  FREEBIES=[...free.values()];
   const compImg=nm=>{ const c=COMP_SKU[normNm(nm)]; const L=c&&listed.get(c); return (L&&L[0].img)||partImg(nm); };
   for(const [sku,L] of listed){ const rows=plan.get(sku)||[], extra=rows.length?null:TT_EXTRA[sku], last=rows[rows.length-1];
     const prices={}, alt={};
@@ -1236,9 +1241,15 @@ $('#exportBtn').addEventListener('click',()=>{ const ls={}; for(const k in IMG){
 /* ---- create-promo composer ---- */
 // atomic base products (same set as the sheet's SKU dropdown); prices/images come from matching single items
 const BASE_NAMES=['กันแดดหนมปัง 20ML','กันแดดหนมปัง 50Ml','กันแดดโทนอัพ','กันแดดแรปผิว','สลีปปิ้งมาสก์','ลิปบาล์ม 01','ลิปบาล์ม 02','ลิปบาล์ม 03','Moist','Serum'];
+let FREEBIES=[];   // "(Not For Sale)" rows of the Terry tiktok tab: gifts, no price
 function baseList(){ return BASE_NAMES.map(showName).map(bn=>{ const nb=normNm(bn);
   const it=ITEMS.find(x=>!x.custom&&normNm(x.name)===nb)||ITEMS.find(x=>!x.custom&&normNm(x.name).includes(nb));
   const nm=it?it.name:bn; return { family:nm, variant:'', name:nm, full: it?(it.full||0):0, awo: it?(it.prices.AWO||0):0, img: it?displayImg(it):'' }; }); }
+// everything the shop sells (same list as the board, closed cards included) + its freebies, for "เพิ่มสินค้า"
+function shopList(){ const ord=baseList().map(b=>b.name), rank=n=>{ const i=ord.indexOf(n); return i<0?99:i; };
+  const L=ITEMS.filter(it=>!it.custom).map(it=>({name:it.name,sku:it.sku||'',full:it.full||0,awo:it.prices.AWO||0,img:displayImg(it),kind:it.isSet?'set':'one',q:it.q||''}));
+  L.sort((a,b)=>(a.kind==='set')-(b.kind==='set')||rank(a.name)-rank(b.name));
+  return L.concat(FREEBIES.map(x=>({name:x.name,sku:x.sku,full:0,awo:0,img:x.img,kind:'free',q:''}))); }
 // ── create-promo composer (2-col, modern image picker) ──
 let WZ=null;
 function dRange(s,e){ const f=x=>{ if(!x)return''; const p=x.split('-'); return p.length===3?(+p[2]+'/'+ +p[1]):x; }; if(!s)return''; return (e&&e!==s)?f(s)+'–'+f(e):f(s); }
@@ -1246,7 +1257,7 @@ function closeComposer(){ closeCal(); const ov=document.getElementById('pkov'); 
 const touchItems=()=>{ WZ.auto=false; };
 function compItems(){ if(!WZ.items.length&&WZ.coverImg&&WZ.name.trim()) return [{name:WZ.name.trim(),full:0,awo:0,img:WZ.coverImg,qty:1,manual:true}];   // picture + name only
   return WZ.items.filter(it=> it.manual ? ((it.name||'').trim()||it.img) : true).map(it=>({name:(it.name||'').trim()||'สินค้าใหม่',full:it.full||0,awo:it.awo||0,img:it.img||'',qty:Math.max(1,it.qty||1),manual:it.manual})); }
-const compName=items=>(WZ&&WZ.name.trim())||items.map(p=>`${p.name} x${p.qty}`).join(' + ');
+const compName=items=>(WZ&&WZ.name.trim())||items.map(p=>/ x\d+$| \+ |[Ss]et|โปรพิเศษ/.test(p.name)?(p.qty>1?`(${p.name}) x${p.qty}`:p.name):`${p.name} x${p.qty}`).join(' + ');
 const compSums=items=>({ full:items.reduce((s,p)=>s+(p.full||0)*p.qty,0), awo:items.reduce((s,p)=>s+(p.awo||0)*p.qty,0) });
 function openComposer(mode){
   mode = mode || 'promo';
@@ -1261,7 +1272,7 @@ function openComposer(mode){
     return;
   }
   body.classList.remove('hidden'); foot.classList.remove('hidden'); rec.classList.add('hidden');
-  WZ={ base:baseList(), items:[], giftImg:'', coverImg:'', mainName:'', name:'', auto:false, scope:'items', mode };
+  WZ={ base:baseList(), shop:shopList(), pkind:'all', items:[], giftImg:'', coverImg:'', mainName:'', name:'', auto:false, scope:'items', mode };
   const T=$('#compTitle'); if(T)T.textContent = mode==='basket' ? 'สร้างตะกร้า / เซ็ต' : 'สร้างโปรโมชัน';
   const S=$('#compSub'); if(S)S.textContent = mode==='basket' ? 'รูปหลัก → ของในตะกร้า → ราคา → วันที่' : 'รูปหลัก → ของในตะกร้า → ราคา → วันที่';
   $('#ccolR').innerHTML=`
@@ -1337,39 +1348,31 @@ function pickMain(uid){ const it=ITEMS.find(x=>x.uid===uid); if(!it)return;
   setCover(displayImg(it)); }
 function openCompPick(kind){ kind=kind==='main'?'main':'items'; WZ.pick=kind; const main=kind==='main';
   const ov=document.createElement('div'); ov.className='pkov'; ov.id='pkov';
-  ov.innerHTML=`<div class="pkhead"><b style="font-size:14px;white-space:nowrap">${main?'เลือกรูปหลัก':'เลือกของในตะกร้า'}</b><input id="pkSearch" class="srch" style="flex:1" placeholder="🔍 ค้นหาสินค้า..."><label class="pkup">📁 เพิ่มรูปจากเครื่อง<input id="pkFile" type="file" accept="image/*" ${main?'':'multiple'}></label><button class="xbtn" id="pkX">✕</button></div><div class="pkgrid" id="pkGrid"></div><div class="pkfoot ${main?'hidden':''}"><button class="cadd" id="pkDone" style="width:100%">เสร็จ (เลือกแล้ว <span id="pkCnt">0</span>)</button></div>`;
+  ov.innerHTML=`<div class="pkhead"><b style="font-size:14px;white-space:nowrap">${main?'เลือกรูปหลัก':'เลือกของในตะกร้า'}</b><input id="pkSearch" class="srch" style="flex:1" placeholder="🔍 ค้นหาชื่อ, SKU หรือรหัสสินค้า"><label class="pkup">📁 เพิ่มรูปจากเครื่อง<input id="pkFile" type="file" accept="image/*" ${main?'':'multiple'}></label><button class="xbtn" id="pkX">✕</button></div>${main?'':'<div class="pktabs" id="pkTabs"></div>'}<div class="pkgrid" id="pkGrid"></div><div class="pkfoot ${main?'hidden':''}"><button class="cadd" id="pkDone" style="width:100%">เสร็จ (เลือกแล้ว <span id="pkCnt">0</span>)</button></div>`;
   $('#composer .sheet').appendChild(ov);
   $('#pkSearch').addEventListener('input',renderPkGrid); $('#pkFile').addEventListener('change',pkUpload);
   $('#pkX').addEventListener('click',closeCompPick); $('#pkDone').addEventListener('click',closeCompPick);
   renderPkGrid(); $('#pkSearch').focus();
 }
 function closeCompPick(){ const ov=$('#pkov'); if(ov)ov.remove(); renderLeft(); renderPrev(); }
-function pkGroups(){ const sb=$('#pkSearch'); const q=((sb&&sb.value)||'').trim().toLowerCase();
-  const map=new Map();
-  WZ.base.forEach(p=>{ if(q && !((p.name||'').toLowerCase().includes(q) || (p.family||'').toLowerCase().includes(q))) return;
-    const k=p.family||p.name; if(!map.has(k)) map.set(k,{family:k,img:'',variants:[]}); const g=map.get(k); if(!g.img&&p.img)g.img=p.img; g.variants.push(p); });
-  return [...map.values()]; }
-function togglePick(name){ touchItems(); const p=WZ.base.find(x=>x.name===name); if(!p)return; const ex=WZ.items.find(it=>!it.manual&&it.name===name);
+function togglePick(name){ touchItems(); const p=WZ.shop.find(x=>x.name===name); if(!p)return; const ex=WZ.items.find(it=>!it.manual&&it.name===name);
   if(ex){ WZ.items=WZ.items.filter(x=>x!==ex); } else { if(WZ.items.length>=5){alert('เลือกได้สูงสุด 5 รายการ');return;} WZ.items.push({name:p.name,full:p.full,awo:p.awo,img:p.img,qty:1}); }
   renderPkGrid(); }
 function renderPkGrid(){
   if(WZ.pick==='main'){ const q=(($('#pkSearch')||{}).value||'').trim().toLowerCase(), L=ITEMS.filter(it=>displayImg(it)&&(!q||it.name.toLowerCase().includes(q)||(it.sku||'').toLowerCase().includes(q)||(it.q||'').includes(q))).sort((a,b)=>(b.isSet?1:0)-(a.isSet?1:0));
     $('#pkGrid').innerHTML=L.map(it=>`<div class="pkcard" data-main="${esc(it.uid)}"><div class="pkimg"><img src="${esc(thumbUrl(displayImg(it)))}" loading="lazy"></div><div class="pknm">${esc(it.name)}</div></div>`).join('')||'<div class="muted" style="width:100%;padding:12px">ไม่พบสินค้า</div>';
     $('#pkGrid').querySelectorAll('[data-main]').forEach(c=>c.addEventListener('click',()=>pickMain(c.dataset.main))); return; }
-  const groups=pkGroups(); const shown=groups.slice(0,120);
+  const q=(($('#pkSearch')||{}).value||'').trim().toLowerCase(), KINDS=[['one','ชิ้นเดียว'],['set','เซ็ต / แพ็ก'],['free','ของแถม']];
+  const found=WZ.shop.filter(p=>!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.q.includes(q)), of=k=>found.filter(p=>p.kind===k);
+  $('#pkTabs').innerHTML=[['all','ทั้งหมด'],...KINDS].map(([k,n])=>`<button type="button" class="${WZ.pkind===k?'on':''}" data-pk="${k}">${n} <span>${k==='all'?found.length:of(k).length}</span></button>`).join('');
+  $('#pkTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ WZ.pkind=b.dataset.pk; renderPkGrid(); $('#pkGrid').scrollTop=0; }));
   const sel=new Set(WZ.items.filter(it=>!it.manual).map(it=>it.name)); const cnt=$('#pkCnt'); if(cnt)cnt.textContent=WZ.items.length;
   const own=WZ.items.map((it,i)=>({it,i})).filter(o=>o.it.manual&&o.it.img);
-  $('#pkGrid').innerHTML=own.map(({it,i})=>`<div class="pkcard on own"><div class="pkimg"><img src="${esc(it.img)}"></div><input class="pkname" data-own="${i}" value="${esc(it.name)}" placeholder="ใส่ชื่อสินค้า"><button class="pkdel" data-owndel="${i}" title="เอารูปนี้ออก">✕</button></div>`).join('')+shown.map(g=>{
-    const imgTag=g.img?`<img src="${esc(thumbUrl(g.img))}" loading="lazy">`:'<span class="pkemoji">📷</span>';
-    if(g.variants.length===1){ const v=g.variants[0], on=sel.has(v.name);
-      return `<div class="pkcard ${on?'on':''}" data-name="${esc(v.name)}"><div class="pkimg">${imgTag}</div><div class="pknm">${esc(g.family)}</div>${on?'<div class="pkchk">✓</div>':''}</div>`; }
-    const anySel=g.variants.some(v=>sel.has(v.name));
-    return `<div class="pkcard ${anySel?'on':''}"><div class="pkimg">${imgTag}</div><div class="pknm">${esc(g.family)}</div><div class="pklbl">ตัวเลือก (${g.variants.length})</div><div class="pkopts">${g.variants.map(v=>{const on=sel.has(v.name); const lab=v.variant||'เลือก'; return `<button class="pkopt ${on?'on':''}" data-name="${esc(v.name)}" title="${esc(v.variant||v.name)}">${on?'✓ ':''}${esc(lab)}</button>`;}).join('')}</div></div>`;
-  }).join('') + (!groups.length?'<div class="muted" style="flex-basis:100%;width:100%;padding:12px">ไม่พบสินค้า</div>':(groups.length>shown.length?`<div class="muted" style="flex-basis:100%;width:100%;font-size:11px;padding:4px">แสดง 120 จาก ${groups.length} กลุ่ม — พิมพ์ค้นหาเพื่อแคบลง</div>`:''));
+  $('#pkGrid').innerHTML=own.map(({it,i})=>`<div class="pkcard on own"><div class="pkimg"><img src="${esc(it.img)}"></div><input class="pkname" data-own="${i}" value="${esc(it.name)}" placeholder="ใส่ชื่อสินค้า"><button class="pkdel" data-owndel="${i}" title="เอารูปนี้ออก">✕</button></div>`).join('')+(KINDS.filter(([k])=>WZ.pkind==='all'||WZ.pkind===k).map(([k,n])=>{ const L=of(k); return L.length?`<div class="pksec">${n}</div>`+L.map(p=>{ const on=sel.has(p.name);
+      return `<div class="pkcard ${on?'on':''}" data-name="${esc(p.name)}"><div class="pkimg">${p.img?`<img src="${esc(thumbUrl(p.img))}" loading="lazy">`:'<span class="pkemoji">📷</span>'}</div><div class="pknm" title="${esc(p.name)}">${esc(p.name)}</div><div class="pkpr">${k==='free'?'ของแถม':p.awo?`<b>${fmt(p.awo)}</b>${p.full>p.awo?` <s>${fmt(p.full)}</s>`:''}`:fmt(p.full)}</div>${on?'<div class="pkchk">✓</div>':''}</div>`; }).join(''):''; }).join('')||'<div class="muted" style="grid-column:1/-1;padding:12px">ไม่พบสินค้า</div>');
   $('#pkGrid').querySelectorAll('[data-own]').forEach(t=>t.addEventListener('input',()=>{ WZ.items[+t.dataset.own].name=t.value; }));
   $('#pkGrid').querySelectorAll('[data-owndel]').forEach(b=>b.addEventListener('click',()=>{ WZ.items.splice(+b.dataset.owndel,1); touchItems(); renderPkGrid(); }));
   $('#pkGrid').querySelectorAll('.pkcard[data-name]').forEach(c=>c.addEventListener('click',()=>togglePick(c.dataset.name)));
-  $('#pkGrid').querySelectorAll('.pkopt[data-name]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();togglePick(b.dataset.name);}));
 }
 function renderGift(){ const el=$('#giftWrap'); el.innerHTML=`${WZ.giftImg?`<img src="${WZ.giftImg}">`:'<div class="ph">🎁</div>'}<label class="btnghost" style="cursor:pointer">${WZ.giftImg?'เปลี่ยนรูป':'อัปโหลดรูป'}<input id="cGiftFile" type="file" accept="image/*" style="display:none"></label>${WZ.giftImg?'<button class="btnghost" id="cGiftDel">ลบรูป</button>':''}`;
   $('#cGiftFile').addEventListener('change',giftUpload); const d=$('#cGiftDel'); if(d)d.addEventListener('click',()=>{WZ.giftImg='';renderGift();renderPrev();}); }
