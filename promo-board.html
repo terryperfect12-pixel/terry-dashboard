@@ -1375,17 +1375,15 @@ async function buildShareHtml(){
   await Promise.all(Array.from({length:6},async()=>{ while(next<urls.length){ const u=urls[next++], r=await shareImg(u); got.set(u,r.src); if(!r.ok)miss++; } }));
   const pct=x=>x.f>x.p&&x.p>0?Math.round((1-x.p/x.f)*100):0;
   const off=x=>pct(x)?`<span class="off">-${pct(x)}%</span>`:'';
-  const pic=x=>{ if(useCombo(x)){ const ps=x.parts.slice(0,4); return `<div class="ph combo">${ps.map((p,i)=>`<div class="cell${ps.length%2&&i===ps.length-1?' wide':''}"${ps.length%2&&i===ps.length-1?' style="aspect-ratio:2"':''}>${p.img?`<img src="${esc(got.get(p.img))}" alt="${esc(p.name)}">`:esc(p.name)}<em>×${p.qty||1}</em></div>`).join('')}${off(x)}</div>`; }
+  const pic=x=>{ if(useCombo(x)){ const ps=x.parts.slice(0,4); return `<div class="ph combo">${ps.map((p,i)=>`<div class="cell${ps.length%2&&i===ps.length-1?' wide':''}">${p.img?`<img src="${esc(got.get(p.img))}" alt="${esc(p.name)}">`:esc(p.name)}<em>×${p.qty||1}</em></div>`).join('')}${off(x)}</div>`; }
     return `<div class="ph">${x.cover?`<img src="${esc(got.get(x.cover))}" alt="${esc(x.n)}">`:'<div class="noimg">terry</div>'}${off(x)}</div>`; };
-  const card=x=>`<article class="card" data-id="${x.id}">${pic(x)}<div class="bd">${x.sku?`<p class="sku">${esc(x.sku)}</p>`:''}<h3>${esc(x.n)}</h3>${x.parts.length>1&&CARTMODE!=="set"?`<p class="in-set">ในเซ็ต: ${x.parts.map(p=>esc(p.name)+' ×'+(p.qty||1)).join(', ')}</p>`:''}<div class="pr"><b>${fmt(x.p)} บาท</b>${x.f>x.p?`<s aria-label="ราคาเต็ม">${fmt(x.f)}</s>`:''}</div>${x.f>x.p?`<p class="save">ประหยัด ${fmt(x.f-x.p)} บาท</p>`:''}<div class="act"></div></div></article>`;
+  const card=x=>`<article class="card">${pic(x)}<div class="bd"><h3>${esc(x.n)}</h3>${x.parts.length>1&&CARTMODE!=="set"?`<p class="in-set">ในเซ็ต: ${x.parts.map(p=>esc(p.name)+' ×'+(p.qty||1)).join(', ')}</p>`:''}<div class="pr"><b>${fmt(x.p)}<small>บาท</small></b>${x.f>x.p?`<s aria-label="ราคาเต็ม">${fmt(x.f)}</s>`:''}</div>${x.f>x.p?`<p class="save">ประหยัด ${fmt(x.f-x.p)} บาท</p>`:''}</div></article>`;
+  const cols=n=>n<=5?n:n===6||n===9?3:n===10?5:4;   // avoid leaving one card alone on the last row
   const secs=[{id:'sets',t:'เซ็ตโปรโมชัน',l:its.filter(x=>x.set)},{id:'single',t:'สินค้าเดี่ยว',l:its.filter(x=>!x.set)}].filter(s=>s.l.length);
-  const maxOff=Math.max(0,...its.map(pct)), minP=Math.min(...its.map(x=>x.p));
-  const data={ key:'terry-share-'+Date.now().toString(36), title, range, start:CARTSTART, end:CARTEND, items:its.map(x=>({id:x.id,n:x.n,sku:x.sku,f:x.f,p:x.p})) };
+  const data={ start:CARTSTART, end:CARTEND };
   const map={ TITLE:esc(title),
     WHEN:(CARTSTART||CARTEND?'<span class="chip" id="left" hidden></span>':'')+(CARTLIVE?'<span class="chip live">เฉพาะในไลฟ์</span>':'')+(range?`<span>ราคาพิเศษ ${esc(range)}</span>`:''),
-    FIGS:`<div class="fig"><b>${its.length}</b><span>รายการโปร</span></div>${maxOff?`<div class="fig hot"><b>${maxOff}%</b><span>ลดสูงสุด</span></div>`:''}<div class="fig"><b>${fmt(minP)}</b><span>${its.length>1?'เริ่มต้น (บาท)':'บาท'}</span></div>`,
-    NAV:secs.length>1?`<nav class="nav" aria-label="หมวดโปรโมชัน">${secs.map(s=>`<a href="#${s.id}">${s.t} <small>${s.l.length}</small></a>`).join('')}</nav>`:'',
-    SHELF:secs.map(s=>`<section id="${s.id}"><div class="sh"><h2>${s.t}</h2></div><div class="grid${s.l.length<4?' few':''}${s.l.length===1?' one':''}">${s.l.map(card).join('')}</div></section>`).join(''),
+    SHELF:secs.map(s=>`<section><h2>${s.t}</h2><div class="grid c${cols(s.l.length)}">${s.l.map(card).join('')}</div></section>`).join(''),
     NOTE:esc(title+(range?' · '+range:'')+(CARTLIVE?' · เฉพาะในไลฟ์':'')+' · ราคาที่ขีดฆ่าคือราคาปกติ'),
     DATA:JSON.stringify(data).replace(/</g,'\\u003c') };
   return { html:tpl.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in map?map[k]:m), title, miss }; }
