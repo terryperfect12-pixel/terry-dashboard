@@ -45,6 +45,9 @@ h3{font-size:18px;line-height:1.35;margin:0;font-weight:600;overflow-wrap:anywhe
 .pr b small{font-size:.42em;letter-spacing:0;font-weight:600;margin-left:.3em}
 .pr s{color:var(--soft);font-size:17px;white-space:nowrap}
 .save{font-size:15px;color:var(--mute);margin:4px 0 0}
+.dt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+.dt b{font-weight:600}
+.dt span{color:var(--acc);font-weight:600}
 .note{color:var(--soft);font-size:14px;margin:0 auto;padding:clamp(26px,3vw,40px) 0 clamp(32px,4vw,56px)}
 .c1 .card{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);max-width:960px}
 .c1 .bd{padding:clamp(18px,3vw,40px);justify-content:center}
@@ -78,13 +81,15 @@ h3{font-size:18px;line-height:1.35;margin:0;font-weight:600;overflow-wrap:anywhe
 <script>
 {
 const D={{DATA}},left=document.getElementById('left');
-if(left){
+const status=(s,e)=>{
   const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
-  const gap=s=>{const a=s.split('-').map(Number);return Math.round((new Date(a[0],a[1]-1,a[2])-t)/864e5)};
-  const a=D.start?gap(D.start):0,b=D.end?gap(D.end):null;
-  left.textContent=b!==null&&b<0?'โปรสิ้นสุดแล้ว':a>0?'เริ่มในอีก '+a+' วัน':b===null?'เริ่มแล้ว':b===0?'วันสุดท้ายของโปร':'เหลืออีก '+b+' วัน';
-  left.hidden=false;
-}
+  const gap=d=>{const a=d.split('-').map(Number);return Math.round((new Date(a[0],a[1]-1,a[2])-t)/864e5)};
+  const a=s?gap(s):0,b=e?gap(e):null;
+  return b!==null&&b<0?'โปรสิ้นสุดแล้ว':a>0?'เริ่มในอีก '+a+' วัน':b===null?'เริ่มแล้ว':b===0?'วันสุดท้ายของโปร':'เหลืออีก '+b+' วัน';
+};
+const put=(el,s,e)=>{if(s||e){el.textContent=status(s,e);el.hidden=false}};
+if(left)put(left,D.start,D.end);
+document.querySelectorAll('.dt').forEach(p=>put(p.querySelector('span'),p.dataset.s,p.dataset.e));
 }
 </script>
 </body>
