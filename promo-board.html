@@ -263,6 +263,7 @@
   .wgift img{width:62px;height:62px;border-radius:11px;object-fit:cover;border:1px solid var(--line)}
   .wgift .ph{width:62px;height:62px;border-radius:11px;border:1.5px dashed var(--line-2);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--muted)}
   .wbig{font-size:24px;font-weight:800;margin-top:4px}.wbig s{font-size:15px;font-weight:400}
+  .altp{font-size:11.5px;font-weight:600;color:var(--warn);margin-top:3px}
   .gwpimg{width:22px;height:22px;border-radius:5px;object-fit:cover;border:1px solid var(--line);vertical-align:middle}
   .cgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .cbody2{display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0;overflow:hidden}
@@ -459,7 +460,7 @@
   <div class="head">
     <a class="back" href="./" style="display:inline-flex;align-items:center;margin-bottom:8px;font-weight:700">‹ กลับหน้าหลัก</a>
     <h1><span class="dot"></span>โปรโมชัน Terry</h1>
-    <span class="muted" style="font-size:12px">ราคาโปรแต่ละแคมเปญ · อ่านสดจาก Master Promotion Plan + Promotion TT (รูปสินค้าแมพอัตโนมัติ)</span>
+    <span class="muted" style="font-size:12px">ราคาโปรแต่ละแคมเปญ · รายการสินค้าจากแท็บ Terry tiktok · ราคาโปรจาก Master Promotion Plan</span>
     <select id="monthSel" class="monthsel hidden" title="เลือกเดือนของโปรโมชัน"></select>
   </div>
   <p class="sub" id="sub">เลือกแคมเปญเพื่อดูราคาโปรของแต่ละรายการ · ลากตะกร้าไปวางบนอีกตะกร้าเพื่อรวมเป็น “ตัวเลือก” ใต้ตะกร้าหลัก</p>
@@ -577,6 +578,16 @@ const PROMO_SHEET='1A9zb0Duv4xj8-JGflSgbtD2NhpoO9Xa4sAgMWyrcfyc';   // Terry Pro
 const GID_MASTER=280317179;                          // Master Promotion Plan tab — real baskets with component columns
 const COVER_SHEET='1Omn_T1Y3UUnP9d5IcVXnhL2TsXD9AI3IB3A80IUoKqY';
 const COVER_TABS=[720887439,919830494];            // Terry tiktok, Terry Shopee (code→image)
+const TIKTOK_TAB=720887439;                          // "Terry tiktok" — decides which products/sets appear on the board
+// component name in the master plan → its single-product seller SKU (for the small photos inside a set)
+const COMP_SKU={'กันแดดหนมปัง20ml':'WT001','กันแดดหนมปัง50ml':'NBWT01','กันแดดแรปผิว':'UV001','กันแดดโทนอัพ':'TUS01','moist':'NMZ01','serum':'NSR01','สลีปปิ้งมาสก์':'SM001','ลิปบาล์ม01':'LB01','ลิปบาล์ม02':'LB02','ลิปบาล์ม03':'LB03'};
+// names as printed on the product covers
+const showName=s=>String(s||'').replace(/\bMoist\b/gi,'มอยส์เชื่อมผิว').replace(/\bSerum\b/gi,'เซรั่มดาหลา');
+// on TikTok but not in the master plan yet. Figures are from the set's own cover image; a master row with this SKU takes over automatically.
+const TT_EXTRA={
+  BWT2TU1UV1:{ parts:[{name:'กันแดดหนมปัง 50ML',qty:2},{name:'กันแดดแรปผิว',qty:1},{name:'กันแดดโทนอัพ',qty:1}], prices:{'AWO':1289,'flash sale CEO live':1289},
+    remark:'only live', gwp:'เสื้อยืด Jackie 100M (จำนวนจำกัด) + โปสการ์ดจาก Toeyii' },
+};
 // Terry single-product images (from the "Terry" image tab, gid=455187715): master product name → TikTok Product ID.
 // The image itself is resolved LIVE from the cover sheet by this Product ID. Only single products are overridden;
 // sets and custom/other-month promos are untouched (the Master plan loads one month at a time).
@@ -723,26 +734,35 @@ async function load(){
   const compCols=[]; for(let c=0;c<base;c++){ if(/^SKU\s*\d+$/i.test(String(H[c]||'').trim())){ const qn=/qty|จำนวน/i.test(String(H[c+1]||''))?c+1:-1; compCols.push({nameCol:c, qtyCol:qn}); } }
   const partImg=nm=>{ const cm=coverMatchByName(nm); if(cm&&cm.img)return cm.img; const pid=TERRY_SINGLE_PID[normNm(nm)]; if(pid&&COVER_PID.get(pid))return COVER_PID.get(pid); return ''; };
   SHEET_MONTH = monthKey(new Date().getFullYear(), new Date().getMonth()+1);
-  const occ=new Map();   // disambiguate duplicate (name|sku) rows so each gets a unique uid
-  for(let i=hr+1;i<gM.length;i++){const r=gM[i];const name=String(r[base]||'').trim();if(!name||name==='Name')continue;
+  // master rows by seller SKU: contents + promo prices (one SKU can have several rows, e.g. one per promo round)
+  const plan=new Map();
+  for(let i=hr+1;i<gM.length;i++){ const r=gM[i], name=String(r[base]||'').trim(), sku=normSku(r[base+1]); if(!name||name==='Name'||!sku)continue;
     const prices={}; CAMP.forEach(cp=>prices[cp.k]=num(r[base+cp.off]));
-    const full=num(r[base+2]); const sku=String(r[base+1]||'').trim();
-    // basket contents from the SKU1..5 component columns (name + qty + image)
-    const parts=[]; for(const cc of compCols){ const pn=String(r[cc.nameCol]||'').trim(); if(!pn)continue; const q=cc.qtyCol>=0?(num(r[cc.qtyCol])||1):1; parts.push({name:pn, qty:q, img:partImg(pn)}); }
-    // basket/set if it has >1 component, or the name shows a bundle (+, x2, x3)
-    const isSet = parts.length>1 || /\+|x\s*\d|เซ็ต|ตะกร้า/i.test(name);
-    // image match: seller SKU (exact, works for singles AND baskets) → optional "รหัส TikTok" col → name fallback
-    const bySku = coverBySku.get(normSku(sku));
-    let pid = (bySku&&bySku.pid) || (pidCol>=0 ? String(r[pidCol]||'').trim() : '');
-    if(!/^\d{10,}$/.test(pid)) pid = (bySku&&bySku.pid) || '';
-    const cm = (!bySku && !isSet) ? coverMatchByName(name) : null;
-    if(!pid && cm&&cm.pid) pid=cm.pid;
-    if(!pid && !isSet) pid = TERRY_SINGLE_PID[normNm(name)]||'';
-    const autoImg = (bySku&&bySku.img) || (pid && cover.get(pid)) || (cm&&cm.img) || '';
-    const variant = (bySku&&bySku.variant) || '';   // ตัวเลือกย่อย label (ตัวเลือกสินค้า from Sheet 2)
-    const gpid = (bySku&&bySku.pid) || '';           // group ONLY by exact seller-SKU listing (never fuzzy name → no mis-group)
-    const bk=name+'|'+sku; const n=occ.get(bk)||0; occ.set(bk,n+1); const uid=bk+'|'+n;
-    ITEMS.push({ uid, name, sku, full, prices, tiktok:0, gwp:'', remark:'', isSet, pid, gpid, variant, autoImg, month:SHEET_MONTH, parts });
+    const parts=[]; for(const cc of compCols){ const pn=String(r[cc.nameCol]||'').trim(); if(!pn)continue; const q=cc.qtyCol>=0?(num(r[cc.qtyCol])||1):1;
+      const same=parts.find(p=>p.name===pn); if(same) same.qty+=q; else parts.push({name:pn,qty:q}); }
+    if(!plan.has(sku)) plan.set(sku,[]); plan.get(sku).push({name,full:num(r[base+2]),prices,parts}); }
+  // the "Terry tiktok" tab decides WHICH products are on the board: every seller SKU on sale there gets one card
+  const gT=covG[COVER_TABS.indexOf(TIKTOK_TAB)]||[], HT=gT[0]||[], tc=re=>HT.findIndex(c=>re.test(String(c)));
+  const cSku=tc(/SKU\s*ของผู้ขาย/i), cPrice=tc(/ราคาขาย/), cVar=tc(/ตัวเลือกสินค้า/), cImg=tc(/ภาพ/);
+  if(cSku<0) throw new Error('อ่านแท็บ Terry tiktok ไม่ได้ (ไม่พบคอลัมน์ SKU ของผู้ขาย)');
+  const listed=new Map();
+  for(const r of gT.slice(1)){ const pid=String(r[0]||'').trim(), title=String(r[1]||'').trim(), sku=normSku(r[cSku]);
+    if(!/^\d{10,}$/.test(pid)||!sku||/not for sale/i.test(title)) continue;      // skips the template's help rows and freebies
+    if(!listed.has(sku)) listed.set(sku,[]); listed.get(sku).push({pid,title,price:num(r[cPrice]),variant:String(r[cVar]||'').trim(),img:String(r[cImg]||'').trim(),skuId:String(r[2]||'').trim()}); }
+  const compImg=nm=>{ const c=COMP_SKU[normNm(nm)]; const L=c&&listed.get(c); return (L&&L[0].img)||partImg(nm); };
+  for(const [sku,L] of listed){ const rows=plan.get(sku)||[], extra=rows.length?null:TT_EXTRA[sku], last=rows[rows.length-1];
+    const prices={}, alt={};
+    CAMP.forEach(cp=>{ const v=rows.map(r=>r.prices[cp.k]).filter(x=>x>0); prices[cp.k]=v.length?v[v.length-1]:((extra&&extra.prices[cp.k])||0);   // lowest row in the sheet = newest round
+      const o=[...new Set(v)].filter(x=>x!==prices[cp.k]); if(o.length) alt[cp.k]=o; });
+    const tt=L.map(l=>l.price).filter(x=>x>0), fulls=rows.map(r=>r.full).filter(x=>x>0);
+    const full=fulls.find(x=>tt.includes(x))||fulls[fulls.length-1]||tt[0]||0;
+    const src=(last&&last.parts.length?last.parts:(extra?extra.parts:[]));
+    const parts=src.map(p=>({name:showName(p.name),qty:p.qty,img:compImg(p.name)}));
+    const isSet=parts.reduce((n,p)=>n+p.qty,0)>1 || (!parts.length&&/แถม|แพ็ก|เซ็ต|set/i.test(L[0].title));
+    const special=last&&/โปรพิเศษ/.test(last.name);
+    const name=extra||!last ? L[0].title : (special||!parts.length ? showName(last.name) : parts.map(p=>p.name+(p.qty>1?' x'+p.qty:'')).join(' + '));
+    ITEMS.push({ uid:'tt|'+sku, name, sku, full, prices, alt, noPromo:!rows.length&&!extra, srcName:last?last.name:'', q:L.map(l=>[l.title,l.pid,l.skuId,l.variant].join(' ')).join(' ').toLowerCase()+' '+rows.map(r=>r.name).join(' ').toLowerCase(),
+      tiktok:0, gwp:(extra&&extra.gwp)||'', remark:(extra&&extra.remark)||'', isSet, pid:L[0].pid, gpid:isSet?'':L[0].pid, variant:L[0].variant, autoImg:L[0].img, month:SHEET_MONTH, parts });
   }
 }
 
@@ -909,8 +929,9 @@ function cardHtml(it,cp){
       <div class="row1">${act.sku?`<span class="sku">${esc(act.sku)}</span>`:''}<span class="typ ${act.isSet?'set':'single'}">${act.isSet?'เซ็ต/ตะกร้า':'ชิ้นเดียว'}</span>${best?'<span class="tag best">ถูกสุด</span>':''}</div>
       <div class="prices"><span class="pnow" style="color:${cp.c}">${fmt(now)}</span>${act.full>0&&act.full>now?`<span class="pfull">${fmt(act.full)}</span>`:''}${save>0?`<span class="save">-${pct}%</span>`:''}</div>
       ${save>0?`<div class="saveamt">💸 ประหยัด ${fmt(save)} บาท</div>`:''}
+      ${act.noPromo?'<div class="altp">ยังไม่มีราคาโปรในชีต Master</div>':''}${act.alt&&act.alt[SEL]&&now===act.prices[SEL]?`<div class="altp" title="ชีต Master มี SKU นี้หลายแถว บอร์ดใช้แถวล่างสุด">ในชีตมีราคาอื่น: ${act.alt[SEL].map(fmt).join(', ')}</div>`:''}
       ${camps.filter(c=>c!=='AWO').length?`<div class="campstrip" title="แคมเปญที่สินค้านี้อยู่">${camps.filter(c=>c!=='AWO').map(ck=>{const c=allCamps().find(x=>x.k===ck)||cp;return `<span class="campchip" style="--cc:${c.c}">${esc(ck)}<button class="campx" data-act="rmcamp" data-k="${esc(it.uid)}" data-camp="${esc(ck)}" title="เอาออกจากแคมเปญ ${esc(ck)}">✕</button></span>`;}).join('')}</div>`:''}
-      ${!act.isSet?platTags(act.name,act.pid):''}
+      ${!act.isSet?platTags(act.srcName||act.name,act.pid):''}
       ${parts}
       ${(act.gwp||liveRm||act.giftImg||act.start||act.topic)?`<div class="meta">${act.topic?`<span class="tag" style="background:color-mix(in oklab, var(--accent) 16%, var(--surface));color:var(--accent);font-weight:800">🏷️ ${esc(act.topic)}</span>`:''}${act.giftImg?`<img src="${act.giftImg}" class="gwpimg" title="รูปของแถม">`:''}${act.start?`<span class="tag rm">📅 ${dRange(act.start,act.end)}</span>`:''}${act.gwp?`<span class="tag gwp">🎁 ${esc(act.gwp)}</span>`:''}${liveRm?'<span class="tag live">LIVE</span>':''}</div>`:''}
       ${optStrip}
@@ -921,15 +942,16 @@ function renderCards(){
   buildAutoG();
   const cp=allCamps().find(c=>c.k===SEL)||CAMP[0];
   const s=SRCH.trim().toLowerCase();
-  const list=filtered().filter(it=>inCampaign(it) && (!s||it.name.toLowerCase().includes(s)||it.sku.toLowerCase().includes(s)));
+  const list=filtered().filter(it=>inCampaign(it) && (!s||it.name.toLowerCase().includes(s)||it.sku.toLowerCase().includes(s)||(it.q||'').includes(s)));
   if(!list.length){ const monthHas=ITEMS.some(it=>inMonth(it));
     $('#cards').innerHTML=`<div class="empty">${!monthHas?('ยังไม่มีโปรโมชันสำหรับ'+esc(monthLabel(MONTH))+' — กด “🧺 สร้างตะกร้า” หรือ “🏷️ สร้างโปรโมชัน” เพื่อเพิ่ม'):(s?'ไม่พบรายการที่ค้นหา':(SEL==='AWO'?'ยังไม่มีตะกร้า':'ยังไม่มีสินค้าในโปรฯ นี้ — ไปที่ AWO แล้วกด “➕ เพิ่มไปแคมเปญ” ที่การ์ด เพื่อคัดลอกสินค้ามาที่นี่'))}</div>`; return; }
   const srt=(a,b)=>saveOf(b)-saveOf(a) || a.prices[SEL]-b.prices[SEL];
-  const singles=list.filter(it=>!it.isSet).sort(srt), sets=list.filter(it=>it.isSet).sort(srt);
+  const mine=list.filter(it=>it.custom).sort(srt), singles=list.filter(it=>!it.isSet&&!it.custom).sort(srt), sets=list.filter(it=>it.isSet&&!it.custom).sort(srt);
   let html='';
   // baskets / sets lead the board (ตะกร้าขึ้นก่อน); single products follow
   if(sets.length) html+=`<div class="grp"><div class="grp-h">🧺 เซ็ต / ตะกร้า <span>${sets.length} รายการ</span></div><div class="grid sets">${sets.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
   if(singles.length) html+=`<div class="grp"><div class="grp-h">🧴 สินค้าเดี่ยว <span>${singles.length} รายการ</span></div><div class="grid">${singles.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
+  if(mine.length) html+=`<div class="grp"><div class="grp-h">✏️ โปรที่สร้างเอง <span>${mine.length} รายการ · เก็บเฉพาะเครื่องนี้</span></div><div class="grid sets">${mine.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
   $('#cards').innerHTML=html;
 }
 function copyScript(it){
@@ -971,7 +993,7 @@ function renderTable(){
     return s;
   }).join('');
   $('#table').innerHTML=`<div class="tblwrap"><table>${head}${body}</table></div>
-    <div class="muted" style="font-size:11px;margin-top:8px">* ช่องสีเขียว = ราคาถูกสุดของรายการนั้น · อ่านสดจากชีต Master Promotion Plan</div>`;
+    <div class="muted" style="font-size:11px;margin-top:8px">* ช่องสีเขียว = ราคาถูกสุดของรายการนั้น · รายการสินค้าจากแท็บ Terry tiktok · ราคาโปรจาก Master Promotion Plan</div>`;
 }
 
 function applyView(){
@@ -980,7 +1002,7 @@ function applyView(){
   $('#table').classList.toggle('hidden',cards);
   // campaign pills + KPI are campaign-specific → only in the list view
   document.querySelector('.toprow').style.display=cards?'':'none';
-  $('#kpi').style.display=cards?'':'none';
+  const kp=$('#kpi'); if(kp) kp.style.display=cards?'':'none';
   if(cards)renderCards(); else renderTable();
 }
 
@@ -1085,7 +1107,7 @@ $('#exportBtn').addEventListener('click',()=>{ const ls={}; for(const k in IMG){
 /* ---- create-promo composer ---- */
 // atomic base products (same set as the sheet's SKU dropdown); prices/images come from matching single items
 const BASE_NAMES=['กันแดดหนมปัง 20ML','กันแดดหนมปัง 50Ml','กันแดดโทนอัพ','กันแดดแรปผิว','สลีปปิ้งมาสก์','ลิปบาล์ม 01','ลิปบาล์ม 02','ลิปบาล์ม 03','Moist','Serum'];
-function baseList(){ return BASE_NAMES.map(bn=>{ const nb=normNm(bn);
+function baseList(){ return BASE_NAMES.map(showName).map(bn=>{ const nb=normNm(bn);
   const it=ITEMS.find(x=>!x.custom&&normNm(x.name)===nb)||ITEMS.find(x=>!x.custom&&normNm(x.name).includes(nb));
   const nm=it?it.name:bn; return { family:nm, variant:'', name:nm, full: it?(it.full||0):0, awo: it?(it.prices.AWO||0):0, img: it?displayImg(it):'' }; }); }
 // ── create-promo composer (2-col, modern image picker) ──
