@@ -815,8 +815,9 @@ function renderCards(){
   const srt=(a,b)=>saveOf(b)-saveOf(a) || a.prices[SEL]-b.prices[SEL];
   const singles=list.filter(it=>!it.isSet).sort(srt), sets=list.filter(it=>it.isSet).sort(srt);
   let html='';
-  if(singles.length) html+=`<div class="grp"><div class="grp-h">🧴 สินค้าเดี่ยว <span>${singles.length} รายการ</span></div><div class="grid">${singles.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
+  // baskets / sets lead the board (ตะกร้าขึ้นก่อน); single products follow
   if(sets.length) html+=`<div class="grp"><div class="grp-h">🧺 เซ็ต / ตะกร้า <span>${sets.length} รายการ</span></div><div class="grid sets">${sets.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
+  if(singles.length) html+=`<div class="grp"><div class="grp-h">🧴 สินค้าเดี่ยว <span>${singles.length} รายการ</span></div><div class="grid">${singles.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
   $('#cards').innerHTML=html;
 }
 function copyScript(it){
