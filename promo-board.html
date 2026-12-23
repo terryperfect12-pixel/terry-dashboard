@@ -550,7 +550,7 @@
   <div class="hd">
     <div class="hd-t"><h1><span class="dot"></span>โปรโมชัน Terry</h1><p class="sub" id="sub">รายการจากแท็บ Terry tiktok · ราคาโปรจาก Master Promotion Plan</p></div>
     <div class="hd-r">
-      <div class="dstep"><button type="button" id="datePrev" aria-label="ก่อนหน้า">‹</button><button type="button" id="dateBtn" class="dstep-m" aria-haspopup="dialog"></button><button type="button" id="dateNext" aria-label="ถัดไป">›</button></div>
+      <div class="dstep"><button type="button" disabled id="datePrev" aria-label="ก่อนหน้า">‹</button><button type="button" disabled id="dateBtn" class="dstep-m" aria-haspopup="dialog"></button><button type="button" disabled id="dateNext" aria-label="ถัดไป">›</button></div>
       <button type="button" class="btnmain" id="newPromo">＋ สร้างโปรโมชัน</button>
     </div>
   </div>
@@ -1267,6 +1267,10 @@ function shopList(){ const ord=baseList().map(b=>b.name), rank=n=>{ const i=ord.
   return L.concat(FREEBIES.map(x=>({name:x.name,sku:x.sku,full:0,awo:0,img:x.img,kind:'free',q:''}))); }
 // ── create-promo composer (2-col, modern image picker) ──
 let WZ=null;
+// the creator needs the sheet AND this browser's saved promos: opened earlier it would list no products,
+// and saving would overwrite promos not read yet. Until then remember the click and open once loaded.
+let READY=false, OPENLATER='';
+function setReady(){ READY=true; const b=$('#newPromo'); b.disabled=false; b.textContent='＋ สร้างโปรโมชัน'; $('#datePrev').disabled=$('#dateBtn').disabled=$('#dateNext').disabled=false; if(OPENLATER){ const m=OPENLATER; OPENLATER=''; openComposer(m); } }
 function dRange(s,e){ const f=x=>{ if(!x)return''; const p=x.split('-'); return p.length===3?(+p[2]+'/'+ +p[1]):x; }; if(!s)return''; return (e&&e!==s)?f(s)+'–'+f(e):f(s); }
 function closeComposer(){ closeCal(); const ov=document.getElementById('pkov'); if(ov)ov.remove(); $('#composer').classList.add('hidden'); }
 const touchItems=()=>{ WZ.auto=false; };
@@ -1276,6 +1280,7 @@ const compName=items=>(WZ&&WZ.name.trim())||items.map(p=>/ x\d+$| \+ |[Ss]et|โ
 const compSums=items=>({ full:items.reduce((s,p)=>s+(p.full||0)*p.qty,0), awo:items.reduce((s,p)=>s+(p.awo||0)*p.qty,0) });
 function openComposer(mode){
   mode = mode || 'promo';
+  if(!READY&&mode!=='record'){ OPENLATER=mode; $('#newPromo').textContent='กำลังโหลดสินค้า…'; return; }
   document.querySelectorAll('#compModes button').forEach(b=>b.classList.toggle('on', b.dataset.cm===mode));
   $('#composer').classList.remove('hidden');
   const body=$('#compBody'), foot=$('#compFoot'), rec=$('#compRec');
@@ -1361,7 +1366,7 @@ function pickMain(uid){ const it=ITEMS.find(x=>x.uid===uid); if(!it)return;
     WZ.items=src.slice(0,5).map(p=>{ const b=WZ.base.find(x=>normNm(x.name)===normNm(p.name)); return b?{name:b.name,full:b.full,awo:b.awo,img:b.img,qty:p.qty||1}:{name:p.name,qty:p.qty||1,manual:true,img:p.img||''}; });
     WZ.auto=true; WZ.mainName=it.name; WZ.name=it.isSet?it.name:''; $('#cFull').value=it.full||''; $('#cPromo').value=campPrice(it,($('#cTopic')&&$('#cTopic').value)||'AWO')||''; }
   setCover(displayImg(it)); }
-function openCompPick(kind){ kind=kind==='main'?'main':'items'; WZ.pick=kind; const main=kind==='main';
+function openCompPick(kind){ kind=kind==='main'?'main':'items'; WZ.pick=kind; const main=kind==='main'; WZ.shop=shopList();
   const ov=document.createElement('div'); ov.className='pkov'; ov.id='pkov';
   ov.innerHTML=`<div class="pkhead"><b style="font-size:14px;white-space:nowrap">${main?'เลือกรูปหลัก':'เลือกของในตะกร้า'}</b><input id="pkSearch" class="srch" style="flex:1" placeholder="🔍 ค้นหาชื่อ, SKU หรือรหัสสินค้า"><label class="pkup">📁 เพิ่มรูปจากเครื่อง<input id="pkFile" type="file" accept="image/*" ${main?'':'multiple'}></label><button class="xbtn" id="pkX">✕</button></div>${main?'':'<div class="pktabs" id="pkTabs"></div>'}<div class="pkgrid" id="pkGrid"></div><div class="pkfoot ${main?'hidden':''}"><button class="cadd" id="pkDone" style="width:100%">เสร็จ (เลือกแล้ว <span id="pkCnt">0</span>)</button></div>`;
   $('#composer .sheet').appendChild(ov);
@@ -1610,10 +1615,10 @@ $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if
   SEL='AWO';   // first page = AWO
 
   renderMonthSel();renderChips();renderCards();updateCount();updateHiddenBtn();updateCartFab();
-  $('#msg').style.display='none';$('#result').hidden=false;
+  $('#msg').style.display='none';$('#result').hidden=false; setReady();
   // load the product catalog in the background, then repaint so catalog-fallback images fill in
   ensureCat().then(()=>{ _catImgCache.clear(); rerender(); }).catch(()=>{});
-}catch(e){$('#msg').className='msg err';$('#msg').textContent='ผิดพลาด: '+((e&&e.message)||e);}})();
+}catch(e){OPENLATER='';$('#newPromo').textContent='＋ สร้างโปรโมชัน';$('#newPromo').disabled=true;$('#msg').className='msg err';$('#msg').textContent='โหลดข้อมูลจากชีตไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง — '+((e&&e.message)||e);}})();
 </script>
 </body>
 </html>
