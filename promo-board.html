@@ -1593,7 +1593,8 @@ async function buildShareHtml(){
     return `<div class="ph">${x.cover?`<img src="${esc(got.get(x.cover))}" alt="${esc(x.n)}">`:'<div class="noimg">terry</div>'}${off(x)}</div>`; };
   const card=x=>`<article class="card">${pic(x)}<div class="bd"><h3>${esc(x.n)}</h3>${x.parts.length>1&&CARTMODE!=="set"?`<p class="in-set">ในเซ็ต: ${x.parts.map(p=>esc(p.name)+' ×'+(p.qty||1)).join(', ')}</p>`:''}<div class="pr"><b>${fmt(x.p)}<small>บาท</small></b>${x.f>x.p?`<s aria-label="ราคาเต็ม">${fmt(x.f)}</s>`:''}</div>${x.f>x.p?`<p class="save">ประหยัด ${fmt(x.f-x.p)} บาท</p>`:''}${mixed?`<p class="dt" data-s="${esc(x.start)}" data-e="${esc(x.end)}"><b>${esc(span(x.start,x.end)||'ไม่ได้ระบุวันที่')}</b><span hidden></span></p>`:''}</div></article>`;
   const cols=n=>n<=5?n:n===6||n===9?3:n===10?5:4;   // avoid leaving one card alone on the last row
-  const secs=[{id:'sets',t:'เซ็ตโปรโมชัน',l:its.filter(x=>x.set)},{id:'single',t:'สินค้าเดี่ยว',l:its.filter(x=>!x.set)}].filter(s=>s.l.length);
+  const byPrice=(a,b)=>((+a.p||0)-(+b.p||0))||((+a.f||0)-(+b.f||0))||String(a.n).localeCompare(String(b.n),'th');  // ถูก→แพง ในแต่ละกลุ่ม
+  const secs=[{id:'single',t:'สินค้าเดี่ยว',l:its.filter(x=>!x.set).sort(byPrice)},{id:'sets',t:'สินค้าเซ็ต / คู่',l:its.filter(x=>x.set).sort(byPrice)}].filter(s=>s.l.length);
   const data={ start:S0, end:E0 };
   const map={ TITLE:esc(title),
     WHEN:(!mixed&&(S0||E0)?'<span class="chip" id="left" hidden></span>':'')+(CARTLIVE?'<span class="chip live">เฉพาะในไลฟ์</span>':'')+(range?`<span>ราคาพิเศษ ${esc(range)}</span>`:'')+(mixed?'<span>แต่ละรายการใช้ได้คนละช่วง ดูวันที่ใต้ราคา</span>':''),
