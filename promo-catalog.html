@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="theme-switch.js?v=1"></script>
 <style>
   :root{
     --bg:#f6f7f9; --surface:#ffffff; --surface-2:#f1f3f6; --line:#e5e8ec; --line-2:#d3d8df;
@@ -14,10 +15,10 @@
     --good:#16a34a; --bad:#e11d48; --warn:#d97706;
     --f:"Sarabun","TH Sarabun New","Segoe UI",system-ui,sans-serif;
   }
-  @media (prefers-color-scheme:dark){:root{
+  :root[data-theme="dark"]{
     --bg:#0f1317; --surface:#171c22; --surface-2:#1e242c; --line:#2a313a; --line-2:#394250;
     --ink:#eef1f4; --ink-2:#c3cad2; --muted:#8893a0; --accent:#5b9bff;
-  }}
+  }
   *{box-sizing:border-box} html,body{margin:0}
   body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1560px;margin:0 auto;padding:16px 24px 64px}  /* centered / symmetric */
@@ -343,10 +344,13 @@
   tr.subrow td.l{background:color-mix(in oklab,var(--accent) 4%,var(--surface))}
   tr.subrow:hover td{background:color-mix(in oklab,var(--accent) 9%,var(--surface))}
   .hidden{display:none}
+  .app{position:relative} .tsw{--h:44px;position:absolute;right:24px;top:16px;z-index:6} .head{padding-right:98px}
+  @media(max-width:860px){.tsw{--h:36px;right:14px;top:10px} .head{padding-right:0}}
 </style>
 </head>
 <body>
 <div class="app">
+<theme-switch class="tsw"></theme-switch>
 <aside class="side">
   <div class="sbrand"><span class="slogo">▦</span><div><div class="stt">โปรโมชัน</div><div class="sss" id="sideBrandName">—</div></div></div>
   <div class="sidesec">แบรนด์</div>
