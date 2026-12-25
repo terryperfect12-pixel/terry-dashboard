@@ -1593,7 +1593,7 @@ function shareItems(){ const items=cartChecked();  // same grouping rules as car
       cover:c.img||'', parts:c.isSet?(c.parts||[]):[], ...rowDates(c) }; }); }
 // the page itself is drawn by promo-share.js (also used by promo-view.html for share links)
 function shareModel(){ const camp=CARTTYPE==='flash sale CEO live'?'Flash Sale':(CARTTYPE==='AWO'?'':CARTTYPE);
-  return { title:CARTNAME.trim()||(camp?'โปร '+camp:'โปรโมชัน TERRY'), live:CARTLIVE, set:CARTMODE==='set', its:shareItems() }; }
+  return { title:CARTNAME.trim()||(camp?'โปร '+camp:'โปรโมชัน TERRY'), camp:camp||'โปรประจำเดือน', month:MONTH||SHEET_MONTH, live:CARTLIVE, set:CARTMODE==='set', its:shareItems() }; }
 async function buildShareHtml(m){
   const tr=await fetch('promo-share-template.html?cb='+Date.now()); if(!tr.ok) throw new Error('โหลดแม่แบบไม่ได้ ('+tr.status+')');
   const tpl=await tr.text(), urls=PromoShare.images(m.its), got=new Map(); let miss=0, next=0;
