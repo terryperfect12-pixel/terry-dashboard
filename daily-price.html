@@ -200,9 +200,9 @@ function fixRange(XLSX, ws){ let mr=-1, mc=-1; for (const k in ws){ if (k[0]==='
 
 /* ---------- load from Google Drive via Apps Script Web App (JSONP — no CORS) ---------- */
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzbPat2ALiKRm2hVXVk-Pt3rhUxe5fyGXoZAgSOIX48cfvkI3vBRZuZZTyxGTqaAcWj/exec';
-const YEAR = 2026;
 const MONN = { jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12 };
-const canon = mon => YEAR + '-' + pad(MONN[String(mon||'').slice(0,3).toLowerCase()] || 0);   // folder month name → YYYY-MM
+/* folders carry no year: one written in the name wins, else a month after next month belongs to last year */
+const canon = mon => { const m = MONN[String(mon||'').slice(0,3).toLowerCase()] || 0, n = new Date(), y = (String(mon||'').match(/20[2-4]\d/) || [])[0]; return (y || (m > n.getMonth() + 2 ? n.getFullYear() - 1 : n.getFullYear())) + '-' + pad(m); };   // folder month name → YYYY-MM
 let TREE = [], MODE = 'gas'; const LOADED = new Set();   // "platform|brand|folderMonth" already fetched
 function showMsg(kind, text){ const m = $('#msg'); m.className = 'msg ' + kind; m.innerHTML = text || ''; m.style.display = text ? 'block' : 'none'; }
 

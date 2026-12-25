@@ -116,7 +116,7 @@ const normHost=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^
       const dt=parseDate(dc,schedMon); const target=num(r[1]); const chRaw=String(r[2]||'').trim();
       const isAffi=/affi|แอฟ/i.test(chRaw); const ch=isAffi?'Affi':'Self';
       rows.push({ raw:dc, m:dt?dt.m:0, d:dt?dt.d:0, key:dt?(dt.m+'-'+dt.d):null, target, ch, host:String(r[3]||'').trim() }); }
-    const year=2026;
+    const _n=new Date(), year=schedMon>_n.getMonth()+2?_n.getFullYear()-1:_n.getFullYear();
     document.getElementById('monthlbl').textContent = TH_MONTH[schedMon]+' '+year;
 
     // actuals from the live sheets (month = schedMon → tab "<EnMon> Terry")
@@ -124,7 +124,7 @@ const normHost=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^
     const [gSelf,gAff]=await Promise.all([gidOf(F_SELF,tabName),gidOf(F_AFF,tabName)]);
     const [selfRows,affRows]=await Promise.all([ gSelf?csv(F_SELF,gSelf):[], gAff?csv(F_AFF,gAff):[] ]);
     // parse sessions: r0 id, r1 creator, r2 handle, r3 start, r5 gmv, r19 views
-    const parseSess=g=>{const o=[];for(let i=1;i<g.length;i++){const r=g[i];const cr=String(r[1]||'').trim();if(!cr)continue;const dd=sessDate(r[3]);if(!dd)continue;o.push({creator:cr,handle:String(r[2]||'').trim(),date:dd,gmv:num(r[5]),views:num(r[19])});}return o;};
+    const parseSess=g0=>{const o=[]; /* some tabs have an empty first column */ const at=Math.max(0,...g0.slice(1,12).map(r=>r.slice(0,4).findIndex(c=>/^\d{15,21}$/.test(String(c).trim())))); const g=at?g0.map(r=>r.slice(at)):g0;for(let i=1;i<g.length;i++){const r=g[i];const cr=String(r[1]||'').trim();if(!cr)continue;const dd=sessDate(r[3]);if(!dd)continue;o.push({creator:cr,handle:String(r[2]||'').trim(),date:dd,gmv:num(r[5]),views:num(r[19])});}return o;};
     const selfS=parseSess(selfRows), affS=parseSess(affRows);
     // aggregate actual by date
     const aggByDate=(sess)=>{const m={};for(const s of sess){(m[s.date]=m[s.date]||{gmv:0,views:0,n:0});m[s.date].gmv+=s.gmv;m[s.date].views+=s.views;m[s.date].n++;}return m;};

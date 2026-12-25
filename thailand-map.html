@@ -162,7 +162,8 @@ const MINUM={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11
 function tabMeta(name){ const b=/benutra/i.test(name)?'Benutra':/gala/i.test(name)?'Gala':/terry/i.test(name)?'Terry':'?';
   const M={jan:'ม.ค.',feb:'ก.พ.',mar:'มี.ค.',apr:'เม.ย.',may:'พ.ค.',jun:'มิ.ย.',jul:'ก.ค.',aug:'ส.ค.',sep:'ก.ย.',oct:'ต.ค.',nov:'พ.ย.',dec:'ธ.ค.'};
   const mm=(name.match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i)||[''])[0].toLowerCase();
-  return { brand:b, month:M[mm]||'', mi:MINUM[mm]||0, label:b+(M[mm]?' · '+M[mm]+' 2026':'') }; }
+  const mi=MINUM[mm]||0, now=new Date(), y=+(name.match(/20[2-4]\d/)||[])[0]||(mi>now.getMonth()+2?now.getFullYear()-1:now.getFullYear());   // tabs carry no year
+  return { brand:b, month:M[mm]||'', mi, y, label:b+(M[mm]?' · '+M[mm]+' '+y:'') }; }
 async function enumTabs(){
   try{ const html=await (await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/htmlview?cb=${Date.now()}`)).text();
     const re=/items\.push\(\{name:\s*"([^"]+)",\s*pageUrl[^}]*?gid=(\d+)/g; let m; const out=[];
@@ -230,7 +231,7 @@ function customerStats(prov,dist){ const c=CUST[SELTAB.brand]; if(!c) return nul
   const byBuyer=new Map();
   c.orders.forEach(o=>{ if(exCancel&&o.cancel)return; if(chan&&o.chan!==chan)return; if(o.prov!==prov)return; if(dkey&&normD(o.dist||'')!==dkey)return;
     let a=byBuyer.get(o.buyer); if(!a){a=[];byBuyer.set(o.buyer,a);} if(o.ts)a.push(o.ts); });
-  const d30=c.maxTs-30*DAY; const monStart=new Date(2026,SELTAB.mi-1,1).getTime(), monEnd=new Date(2026,SELTAB.mi,1).getTime();
+  const d30=c.maxTs-30*DAY; const monStart=new Date(SELTAB.y,SELTAB.mi-1,1).getTime(), monEnd=new Date(SELTAB.y,SELTAB.mi,1).getTime();
   let total=0,repeat=0,rep3=0,active30=0,rep60=0,newM=0,retM=0;
   byBuyer.forEach((ts,buyer)=>{ total++; const n=ts.length; if(n>=2)repeat++; if(n>=3)rep3++;
     if(ts.some(t=>t>=d30))active30++;
@@ -252,8 +253,8 @@ function custBlock(prov,dist){ const s=customerStats(prov,dist); if(!s||!s.total
 }
 async function fillCust(prov,dist){ await ensureCust(SELTAB.brand); if(FOCUSPROV!==prov) return; const slot=$('#custSlot'); if(slot) slot.innerHTML=custBlock(prov,dist); }
 /* previous-month tab for the current brand (for growth mode) */
-function prevTab(){ return TABS.find(t=>t.brand===SELTAB.brand && t.mi===SELTAB.mi-1) || null; }
-function brandMonths(){ return TABS.filter(t=>t.brand===SELTAB.brand && t.mi>0).sort((a,b)=>a.mi-b.mi); }
+function prevTab(){ return TABS.find(t=>t.brand===SELTAB.brand && t.y*12+t.mi===SELTAB.y*12+SELTAB.mi-1) || null; }
+function brandMonths(){ return TABS.filter(t=>t.brand===SELTAB.brand && t.mi>0).sort((a,b)=>(a.y*12+a.mi)-(b.y*12+b.mi)); }
 /* GROWTH[prov] = {cur, prev, pct (null=ใหม่)} for the selected metric vs previous month */
 async function computeGrowth(){ const pt=prevTab(); if(!pt){ GROWTH=null; return; } await loadTab(pt.gid);
   const cur=aggregate().prov, prev=aggregateRows(RAW[pt.gid]||[]).prov; GROWTH={};
@@ -420,7 +421,7 @@ async function playLapse(){ if(PLAYING){ PLAYING=false; return; }
   FIXEDBREAKS=quantileBreaks(allVals,RAMP);   // fixed scale → growth is visible across frames
   try{ map.fitBounds(geoLayer.getBounds(),{padding:[20,20]}); }catch{}
   for(const t of months){ if(!PLAYING)break; SELTAB=t; $('#tabSel').value=t.gid; AGG=aggregate();
-    $('#lapseLbl').textContent=t.month+' 2026'; $('#lapseLbl').style.display='block'; refreshMap();
+    $('#lapseLbl').textContent=t.month+' '+t.y; $('#lapseLbl').style.display='block'; refreshMap();
     await new Promise(r=>setTimeout(r,1300)); }
   FIXEDBREAKS=null; PLAYING=false; $('#playBtn').classList.remove('on'); $('#playBtn').textContent='▶ ไล่เดือน';
   setTimeout(()=>{ $('#lapseLbl').style.display='none'; },1400);

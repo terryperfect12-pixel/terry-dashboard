@@ -171,7 +171,8 @@ async function loadAll(){
   // self-live: EVERY Terry tab (Jul–Oct …) so lives line up with whatever order month is picked
   const slTerry=(await tabs(F_SELF_LIVE)).filter(t=>brandOf(t.name)==='Terry');
   const slGrids=await Promise.all(slTerry.map(t=>csvTab(F_SELF_LIVE, t.gid)));
-  for(const g of slGrids){ for(let i=1;i<g.length;i++){const r=g[i];const handle=String(r[2]||'').trim().toLowerCase();const name=String(r[1]||'').trim();if(!handle&&!name)continue;
+  for(const g0 of slGrids){ const at=Math.max(0,...g0.slice(1,12).map(r=>r.slice(0,4).findIndex(c=>/^\d{15,21}$/.test(String(c).trim())))); const g=at?g0.map(r=>r.slice(at)):g0;   /* "July Terry" has an empty first column */
+   for(let i=1;i<g.length;i++){const r=g[i];const handle=String(r[2]||'').trim().toLowerCase();const name=String(r[1]||'').trim();if(!handle&&!name)continue;
     LIVE_ROWS.push({handle, name, d:affISO(r[3]), hr:affHour(r[3]), dur:String(r[4]||''), gmv:num(r[SL.gmv]), paidOrd:num(r[SL.paidOrd]), units:num(r[SL.units]), avgP:num(r[SL.avgP]), views:num(r[SL.views]), imp:num(r[SL.imp]), ctr:String(r[SL.ctr]||'')});} }
   // orders: EVERY Terry tab (Terry Sep / Terry Oct …)
   const oTerry=(await tabs(ORDER)).filter(t=>brandOf(t.name)==='Terry');
