@@ -88,13 +88,44 @@ window.PromoShare=(()=>{
   // ---- ลิงก์แชร์: ข้อมูลทั้งหมดอยู่หลัง # ในลิงก์ (ย่อแล้ว) รูปใช้ลิงก์จากชีต ไม่ฝังไฟล์ ----
   const web=u=>/^https:\/\//.test(u||'')?u:'';
   const pipe=async(bytes,s)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
-  async function encode(m){ const a=[m.title,m.live?1:0,m.set?1:0,m.its.map(x=>[x.n,x.f,x.p,x.set?1:0,x.start||'',x.end||'',web(x.cover),x.parts.map(p=>[p.name,p.qty||1,x.cover?'':web(p.img)])]),m.camp||'',m.month||''];
+  async function encodeLong(m){ const a=[m.title,m.live?1:0,m.set?1:0,m.its.map(x=>[x.n,x.f,x.p,x.set?1:0,x.start||'',x.end||'',web(x.cover),x.parts.map(p=>[p.name,p.qty||1,x.cover?'':web(p.img)])]),m.camp||'',m.month||''];
     const b=await pipe(new TextEncoder().encode(JSON.stringify(a)),new CompressionStream('deflate-raw'));
     let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return '1'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-  async function decode(h){ if(h[0]!=='1') throw new Error('version');
+  /* ลิงก์สั้น (ขึ้นต้นด้วย 2): สินค้าที่อยู่ใน promo-dict.json ใช้แค่เลขรหัส + ราคา + วันที่ · สินค้าใหม่ที่ยังไม่มีในสมุดจะเขียนเต็ม ลิงก์ยาวขึ้นแต่ยังใช้ได้
+     promo-dict.json = {s:[ข้อความ/ลิงก์รูป], r:[[ชื่อ,ราคาเต็ม,เป็นเซ็ต,รูป,[[ชื่อ,จำนวน,รูป]]]]} เพิ่มต่อท้ายได้อย่างเดียว ห้ามลบหรือสลับลำดับ ไม่งั้นลิงก์เก่าจะชี้ผิดตัว */
+  const dict=async()=>{ const r=await fetch('promo-dict.json',{cache:'no-cache'}); if(!r.ok) throw new Error('dict'); return r.json(); };
+  const slim=x=>[x.n,+x.f||0,x.set?1:0,web(x.cover),x.parts.map(p=>[p.name,+p.qty||1,x.cover?'':web(p.img)])];
+  const D0=Date.UTC(2026,0,1), toDay=s=>s?Math.round((Date.parse(s+'T00:00:00Z')-D0)/864e5)+1:0, fromDay=n=>n?new Date(D0+(n-1)*864e5).toISOString().slice(0,10):'';
+  const sum=b=>{ let a=1,c=0; for(const x of b){ a=(a+x)%251; c=(c+a)%251; } return [a,c]; };
+  const cut=u=>{ const k=/^(.*\/)([0-9a-f]{32})(~.*)$/.exec(u); return k&&k.slice(1); }, times=s=>{ const k=/^(.*) ×(\d+)$/.exec(s); return k&&[k[1],+k[2]]; };
+  function pack(m,d){ const o=[], S=new Map(d.s.map((x,i)=>[x,i])), R=new Map(d.r.map((r,i)=>[JSON.stringify([d.s[r[0]],r[1],r[2],d.s[r[3]],r[4].map(p=>[d.s[p[0]],p[1],d.s[p[2]]])]),i]));
+    const num=n=>{ do{ o.push(n%128+(n>127?128:0)); n=Math.floor(n/128); }while(n); }, money=v=>num(Number.isInteger(v)?v*2:Math.round(v*100)*2+1);
+    const str=s=>{ s=String(s||''); if(S.has(s)) return num(S.get(s)+4); const u=cut(s), t=times(s);
+      if(u&&S.has(u[0])&&S.has(u[2])){ num(1); num(S.get(u[0])); num(S.get(u[2])); for(let i=0;i<32;i+=2) o.push(parseInt(u[1].substr(i,2),16)); return; }
+      if(t&&S.has(t[0])){ num(2); num(S.get(t[0])); num(t[1]); return; }
+      const j=s.split(' + '); if(j.length>1){ num(3); num(j.length); j.forEach(str); return; }
+      const b=new TextEncoder().encode(s); num(0); num(b.length); b.forEach(c=>o.push(c)); };
+    const by=new Map(); m.its.forEach(x=>{ const k=(x.start||'')+'|'+(x.end||''); by.has(k)?by.get(k).push(x):by.set(k,[x]); });
+    num((m.live?1:0)+(m.set?2:0)); str(m.title); str(m.camp); num(m.month?(+m.month.slice(0,4)-2026)*12+ +m.month.slice(5):0); num(by.size);
+    by.forEach((l,k)=>{ const [a,b]=k.split('|'); num(toDay(a)); num(toDay(b)); num(l.length); l.forEach(x=>{ const q=slim(x), i=R.get(JSON.stringify(q));
+      if(i!==undefined) num(i+1); else { num(0); str(q[0]); money(q[1]); num(q[2]); str(q[3]); num(q[4].length); q[4].forEach(p=>{ str(p[0]); num(p[1]); str(p[2]); }); } money(+x.p||0); }); });
+    return Uint8Array.from([...sum(o),...o]); }
+  function unpack(b,d){ const c=sum(b.subarray(2)); if(b.length<8||c[0]!==b[0]||c[1]!==b[1]) throw new Error('cut'); let i=2;
+    const num=()=>{ let n=0,k=1,v; do{ if(i>=b.length) throw new Error('end'); v=b[i++]; n+=(v&127)*k; k*=128; }while(v>127); return n; }, money=()=>{ const n=num(); return n%2?(n-1)/200:n/2; };
+    const at=n=>{ if(typeof d.s[n]!=='string') throw new Error('dict'); return d.s[n]; };
+    const str=()=>{ const k=num(); if(k>3) return at(k-4); if(k===3) return Array.from({length:Math.min(num(),99)},str).join(' + '); if(k===2){ const t=at(num()); return t+' ×'+num(); }
+      if(k===1){ const a=at(num()), z=at(num()), h=[...b.subarray(i,i+=16)].map(x=>x.toString(16).padStart(2,'0')).join(''); return a+h+z; } const n=num(); return new TextDecoder().decode(b.subarray(i,i+=n)); };
+    const f=num(), title=str(), camp=str(), mo=num(), its=[]; for(let g=num();g>0;g--){ const start=fromDay(num()), end=fromDay(num()); for(let n=num();n>0;n--){ const k=num(); let q;
+      if(k){ const r=d.r[k-1]; if(!r) throw new Error('dict'); q=[at(r[0]),r[1],r[2],at(r[3]),r[4].map(p=>[at(p[0]),p[1],at(p[2])])]; } else { q=[str(),money(),num(),str(),[]]; for(let j=num();j>0;j--) q[4].push([str(),num(),str()]); }
+      its.push({ n:q[0], f:q[1], p:money(), set:!!q[2], start, end, cover:web(q[3]), parts:q[4].map(p=>({name:p[0],qty:p[1],img:web(p[2])})) }); } }
+    if(!its.length) throw new Error('empty'); return { title, camp, month:mo?(2026+Math.floor((mo-1)/12))+'-'+String((mo-1)%12+1).padStart(2,'0'):'', live:!!(f&1), set:!!(f&2), its }; }
+  const b64=b=>{ let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  async function encode(m){ try{ return '2'+b64(pack(m,await dict())); }catch(e){ console.warn('short link',e); return encodeLong(m); } }
+  async function decode(h){ h=h.replace(/\s+/g,''); if(h[0]==='2') return unpack(Uint8Array.from(atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),await dict());
+    if(h[0]!=='1') throw new Error('version');
     const raw=atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')), b=await pipe(Uint8Array.from(raw,c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'));
     const okDay=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s:'', [title,live,set,its,camp,month]=JSON.parse(new TextDecoder().decode(b));
     if(!its.length) throw new Error('empty');
     return { title:String(title), camp:String(camp||''), month:/^\d{4}-\d\d$/.test(month)?month:'', live:!!live, set:!!set, its:its.map(x=>({n:String(x[0]),f:+x[1]||0,p:+x[2]||0,set:!!x[3],start:okDay(x[4]),end:okDay(x[5]),cover:web(x[6]),parts:x[7].map(p=>({name:String(p[0]),qty:+p[1]||1,img:web(p[2])}))})) }; }
-  return { render, picture, FONT, images, dates, encode, decode };
+  return { slim, render, picture, FONT, images, dates, encode, decode };
 })();

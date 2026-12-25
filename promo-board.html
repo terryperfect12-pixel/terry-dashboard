@@ -1617,13 +1617,13 @@ async function cartDownload(){ if(!shareReady()) return; const btn=btnSay('#cart
     if(miss) alert(`ได้ไฟล์แล้ว แต่ฝังรูปไม่ได้ ${miss} รูป — คนเปิดต้องต่อเน็ตถึงจะเห็นรูปเหล่านั้น`);
   }catch(err){ btn(''); alert('ดาวน์โหลดไม่สำเร็จ: '+((err&&err.message)||err)); } }
 
-/* Share link = promo-view.html#<the whole promo, compressed>. Nothing is uploaded; pictures added from this computer cannot travel in a link,
+/* Share link = p#<the promo in short codes, see promo-share.js>. (GitHub Pages serves p.html at /p) Nothing is uploaded; pictures added from this computer cannot travel in a link,
    so the sheet's own picture of that SKU is used instead. */
 function linkModel(m){ let lost=0; const sheet=sku=>{ const it=sku&&ITEMS.find(x=>!x.custom&&x.sku===sku); return (it&&/^https:/.test(it.autoImg||'')&&it.autoImg)||''; };
   const its=m.its.map(x=>{ if(!/^data:/.test(x.cover||'')) return x; lost++; return {...x,cover:sheet(x.sku)}; });
   its.forEach(x=>{ if(!x.cover) x.parts.slice(0,4).forEach(p=>{ if(/^data:/.test(p.img||'')) lost++; }); });
   return { m:{...m,its}, lost }; }
-async function linkOf(m){ const l=linkModel(m); return { url:new URL('promo-view.html',location.href.split(/[?#]/)[0]).href+'#'+await PromoShare.encode(l.m), lost:l.lost }; }
+async function linkOf(m){ const l=linkModel(m); return { url:new URL(location.hostname.endsWith('github.io')?'p':'p.html',location.href.split(/[?#]/)[0]).href+'#'+await PromoShare.encode(l.m), lost:l.lost }; }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); return true; }catch{ prompt('คัดลอกลิงก์นี้ไปส่งต่อ',t); return false; } }
 const lostNote=n=>n?alert(`คัดลอกลิงก์แล้ว แต่มี ${n} รูปที่เพิ่มจากเครื่องนี้ ซึ่งติดไปกับลิงก์ไม่ได้\nถ้าต้องการรูปนั้น ให้ส่งเป็นไฟล์ดาวน์โหลดแทน`):0;
 async function cartLink(){ if(!shareReady()) return; const btn=btnSay('#cartLinkBtn','🔗 คัดลอกลิงก์แชร์'); btn('กำลังทำลิงก์…');
