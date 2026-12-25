@@ -61,7 +61,7 @@
   .dl-tags em{display:inline-block;font-style:normal;font-weight:700;font-size:11px;border-radius:6px;padding:1px 6px;margin:3px 4px 0 0;background:var(--surface-2);color:var(--ink-2)}
   .dl-b{border-top:1px solid var(--line);padding:9px 11px 11px} .dl-t{font-size:11.5px;line-height:1.5;color:var(--muted);margin-bottom:7px}
   .dl-b ul{list-style:none;margin:9px 0 0;max-height:230px;overflow-y:auto;scrollbar-width:thin;padding:0;font-size:12.5px} .dl-b li{display:flex;justify-content:space-between;gap:10px;padding:3px 0} .dl-b li span{overflow-wrap:anywhere;min-width:0} .dl-b li b{flex:none;font-variant-numeric:tabular-nums}
-  .dl-a{display:grid;grid-template-columns:1fr 1fr;gap:6px} .dl-a button{border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:700;padding:6px 4px;cursor:pointer} .dl-a button:hover{border-color:var(--accent);color:var(--accent)} .dl-a .rm:hover{border-color:#dc2626;color:#dc2626}
+  .dl-a{display:grid;grid-template-columns:1fr 1fr;gap:6px} .dl-a button{border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:700;padding:6px 4px;cursor:pointer} .dl-a button:hover{border-color:var(--accent);color:var(--accent)} .dl-a .rm.all{grid-column:1/-1} .dl-a .rm:hover{border-color:#dc2626;color:#dc2626}
   .dl-0,.dl-err{font-size:12px;line-height:1.6;color:var(--muted);margin:4px 8px} .dl-err{color:#dc2626}
   .dl-add{font-size:12px;font-weight:700;color:var(--muted);padding:8px;cursor:pointer;border-radius:8px} .dl-add:hover,.dl-add:focus-within{color:var(--accent)} .dl-add input{position:absolute;width:1px;height:1px;opacity:0}
   @media(max-width:860px){
@@ -545,7 +545,7 @@
   .csum-main{font-size:13px;color:var(--muted)}
   .csum-main b{font-size:21px;color:#ee4d2d;font-weight:900;margin-left:6px;font-variant-numeric:tabular-nums}
   .csum-sub{font-size:11.5px;color:var(--good);font-weight:700}
-  .cart-acts{display:flex;gap:10px;flex:none}
+  .cart-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:0 1 auto}
   .cart-acts button{border:0;border-radius:11px;padding:13px 20px;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
   .cbtn-dl{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line-2)!important}
   .cbtn-dl:hover{border-color:var(--accent)!important;color:var(--accent)}
@@ -1525,7 +1525,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
     <label class="cselall"><input type="checkbox" id="cSelAll" ${allOn?'checked':''}> เลือกทั้งหมด (${CART.length})</label>
     <button class="cdelsel" id="cDelSel">ลบที่เลือก</button>
     <div id="cartSum"><div class="csum-main">รวม (${sel.lines} รายการ):<b>${fmt(shownPromo)}</b></div>${shownSave>0?`<div class="csum-sub">💸 ประหยัด ${fmt(shownSave)}${shownPct>0?` · ${shownPct}%`:''}</div>`:''}</div>
-    <div class="cart-acts"><button class="cbtn-dl" id="cartDlBtn" ${sel.lines?'':'disabled'}>⬇️ ดาวน์โหลด</button><button class="cbtn-dl" id="cartLinkBtn" ${sel.lines?'':'disabled'}>🔗 คัดลอกลิงก์แชร์</button><button class="cbtn-save" id="cartSaveBtn" ${sel.lines?'':'disabled'}>💾 บันทึกลงบอร์ด</button></div>`;
+    <div class="cart-acts"><button class="cbtn-dl" id="cartDlBtn" ${sel.lines?'':'disabled'}>⬇️ ดาวน์โหลด</button><button class="cbtn-dl" id="cartLinkBtn" ${sel.lines?'':'disabled'}>🔗 คัดลอกลิงก์แชร์</button><button class="cbtn-dl" id="cartPicBtn" ${sel.lines?'':'disabled'}>🖼️ บันทึกเป็นรูปภาพ</button><button class="cbtn-save" id="cartSaveBtn" ${sel.lines?'':'disabled'}>💾 บันทึกลงบอร์ด</button></div>`;
   // wiring — setup
   setup.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>{ CARTMODE=b.dataset.cmode; saveCart(); renderCart(); });
   setup.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{ CARTTYPE=b.dataset.ctype; saveCart(); renderCart(); });
@@ -1548,6 +1548,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
   const sb=$('#cartSaveBtn'); if(sb)sb.onclick=cartSave;
   const db=$('#cartDlBtn'); if(db)db.onclick=cartDownload;
   const lb=$('#cartLinkBtn'); if(lb)lb.onclick=cartLink;
+  const pb=$('#cartPicBtn'); if(pb)pb.onclick=cartPic;
 }
 function cartSave(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ — ติ๊กช่องสินค้าที่จะบันทึกก่อน'); return; }
   const type=CARTTYPE, tTag=(type&&type!=='AWO')?type:'', remark=CARTLIVE?'only live':'', monOf=d=>(d.start||'').slice(0,7)||MONTH||SHEET_MONTH, made=[];
@@ -1629,6 +1630,25 @@ async function cartLink(){ if(!shareReady()) return; const btn=btnSay('#cartLink
   try{ const m=shareModel(), l=await linkOf(m), ok=await copyText(l.url); await dlAdd(m,{}); btn(ok?'✓ คัดลอกแล้ว':''); if(ok) setTimeout(()=>btn(''),1800); lostNote(l.lost); }
   catch(err){ btn(''); alert('ทำลิงก์ไม่สำเร็จ: '+((err&&err.message)||err)); } }
 
+/* Picture = JPG(s) drawn by PromoShare.picture, to drop into a chat. On a phone the share sheet opens; on a computer the files are saved. */
+const loadPic=src=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=src; });
+async function picFiles(m){ await freshShare();
+  if(!$('#picFont')){ const l=document.createElement('link'); l.id='picFont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap'; await new Promise(ok=>{ l.onload=l.onerror=ok; setTimeout(ok,6000); document.head.append(l); }); }
+  await Promise.all([400,600,700].flatMap(w=>['Montserrat','Anuphan'].map(n=>document.fonts.load(w+' 30px '+n,'กขเ้ํ์ABC123').catch(()=>{}))));
+  const tpl=await (await fetch('promo-share-template.html?cb='+Date.now())).text(), logo=await loadPic((tpl.match(/class="logo" src="([^"]+)"/)||[])[1]||'');
+  const urls=PromoShare.images(m.its), got=new Map(); let next=0, miss=0;
+  await Promise.all(Array.from({length:6},async()=>{ while(next<urls.length){ const u=urls[next++], r=await shareImg(u), im=r.ok?await loadPic(r.src):null; got.set(u,im); if(!im)miss++; } }));
+  const cvs=PromoShare.picture(m,logo,u=>got.get(u)), d=new Date(), p2=n=>String(n).padStart(2,'0'), base=`TERRY-${m.title.replace(/[^\w.ก-๙]+/g,'-').replace(/^-+|-+$/g,'')}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+  const files=[]; for(let i=0;i<cvs.length;i++){ const b=await new Promise(ok=>cvs[i].toBlob(ok,'image/jpeg',.92)); if(!b) throw new Error('สร้างรูปไม่ได้'); files.push(new File([b],base+(cvs.length>1?'-'+(i+1):'')+'.jpg',{type:'image/jpeg'})); }
+  return { files, miss }; }
+// false = the person closed the share sheet
+async function giveFiles(files){ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files}); return true; }catch(e){ if(e.name==='AbortError') return false; } }
+  for(const f of files){ const u=URL.createObjectURL(f), a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),20000); if(files.length>1) await new Promise(r=>setTimeout(r,350)); } return true; }
+const missNote=n=>n?alert(`ได้รูปแล้ว แต่โหลดรูปสินค้าไม่ได้ ${n} รูป ช่องนั้นจะเป็นคำว่า terry แทน`):0;
+async function cartPic(){ if(!shareReady()) return; const btn=btnSay('#cartPicBtn','🖼️ บันทึกเป็นรูปภาพ'); btn('กำลังวาดรูป…');
+  try{ const m=shareModel(), {files,miss}=await picFiles(m); if(!await giveFiles(files)){ btn(''); return; } await dlAdd(m,{pic:true}); btn('✓ ได้ '+files.length+' รูปแล้ว'); setTimeout(()=>btn(''),1800); missNote(miss); }
+  catch(err){ btn(''); alert('ทำรูปไม่สำเร็จ: '+((err&&err.message)||err)); } }
+
 /* ===== บันทึกการดาวน์โหลด (แถบซ้าย) — kept in this browser: 'meta' = what the list shows, 'html' = the file itself ===== */
 let DL=[], DLOPEN='';
 const dlDb=()=>dlDb.p||(dlDb.p=new Promise((ok,no)=>{ const r=indexedDB.open('promoDownloads',1);
@@ -1639,7 +1659,7 @@ const dlSig=m=>JSON.stringify([m.title,m.live,m.set,m.its.map(x=>[x.n,x.f,x.p,x.
 async function dlAdd(m,o){ try{ const sig=dlSig(m), old=DL.find(x=>x.sig===sig), at=o.at||Date.now(); if(old&&o.old) return false;
     const r=old||{ id:'d'+Date.now()+Math.random().toString(36).slice(2,6), sig, files:0, links:0, at:0 };
     r.at=Math.max(r.at,at); r.m=m; r.old=!!o.old;
-    if(o.html){ r.files++; r.file=o.file; } else r.links++;
+    if(o.html){ r.files++; r.file=o.file; } else if(o.pic) r.pics=(r.pics||0)+1; else r.links++;
     await dlDo(['meta','html'],'readwrite',t=>{ t.objectStore('meta').put(r); if(o.html) t.objectStore('html').put(o.html,r.id); });
     if(!old) DL.push(r); if(!o.quiet) DLOPEN=r.id; dlPaint(); return !old;
   }catch(e){ console.warn('promo log',e); dlPaint('บันทึกประวัติไม่ได้ พื้นที่เก็บของเบราว์เซอร์อาจเต็ม'); return false; } }
@@ -1647,7 +1667,7 @@ const dlWhen=t=>{ const d=new Date(t), n=new Date(), same=d.toDateString()===n.t
   return (same?'วันนี้':d.toDateString()===n.toDateString()?'เมื่อวาน':d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}))+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function dlPaint(err){ const box=$('#dlList'); if(!box)return; DL.sort((a,b)=>b.at-a.at); $('#dlN').textContent=DL.length||'';
   box.innerHTML=(err?`<p class="dl-err">${esc(err)}</p>`:'')+(DL.length?DL.map(r=>{ const its=r.m.its, on=DLOPEN===r.id, d=PromoShare.dates(its);
-    return `<div class="dl ${on?'on':''}"><button type="button" class="dl-h" data-dlo="${r.id}" aria-expanded="${on}"><b>${r.m.title==='โปรโมชัน TERRY'?esc(its[0].n)+(its.length>1?` <i>+${its.length-1}</i>`:''):esc(r.m.title)}</b><span>${dlWhen(r.at)} · ${its.length} รายการ</span><span class="dl-tags">${r.files?`<em>⬇ ไฟล์${r.files>1?' ×'+r.files:''}</em>`:''}${r.links?`<em class="lk">🔗 ลิงก์${r.links>1?' ×'+r.links:''}</em>`:''}</span></button>${on?`<div class="dl-b"><div class="dl-t">${r.m.live?'เฉพาะในไลฟ์ · ':''}${d.range?esc(d.range):d.mixed?'แต่ละรายการคนละวัน':'ไม่ได้ระบุวันที่'}</div><div class="dl-a"><button type="button" data-dla="open">เปิดดู</button>${r.old?'':'<button type="button" data-dla="link">คัดลอกลิงก์</button>'}<button type="button" data-dla="file">โหลดไฟล์</button><button type="button" class="rm" data-dla="del">ลบ</button></div><ul>${its.map(x=>`<li><span>${esc(x.n)}</span><b>${fmt(x.p)}</b></li>`).join('')}</ul></div>`:''}</div>`; }).join(''):'<p class="dl-0">ยังไม่มีรายการ<br>กดดาวน์โหลดหรือคัดลอกลิงก์ในตะกร้าโปร แล้วจะขึ้นที่นี่</p>'); }
+    return `<div class="dl ${on?'on':''}"><button type="button" class="dl-h" data-dlo="${r.id}" aria-expanded="${on}"><b>${r.m.title==='โปรโมชัน TERRY'?esc(its[0].n)+(its.length>1?` <i>+${its.length-1}</i>`:''):esc(r.m.title)}</b><span>${dlWhen(r.at)} · ${its.length} รายการ</span><span class="dl-tags">${r.files?`<em>⬇ ไฟล์${r.files>1?' ×'+r.files:''}</em>`:''}${r.links?`<em class="lk">🔗 ลิงก์${r.links>1?' ×'+r.links:''}</em>`:''}${r.pics?`<em>🖼️ รูป${r.pics>1?' ×'+r.pics:''}</em>`:''}</span></button>${on?`<div class="dl-b"><div class="dl-t">${r.m.live?'เฉพาะในไลฟ์ · ':''}${d.range?esc(d.range):d.mixed?'แต่ละรายการคนละวัน':'ไม่ได้ระบุวันที่'}</div><div class="dl-a"><button type="button" data-dla="open">เปิดดู</button>${r.old?'':'<button type="button" data-dla="link">คัดลอกลิงก์</button><button type="button" data-dla="pic">บันทึกรูป</button>'}<button type="button" data-dla="file">โหลดไฟล์</button><button type="button" class="rm${r.old?'':' all'}" data-dla="del">ลบ</button></div><ul>${its.map(x=>`<li><span>${esc(x.n)}</span><b>${fmt(x.p)}</b></li>`).join('')}</ul></div>`:''}</div>`; }).join(''):'<p class="dl-0">ยังไม่มีรายการ<br>กดดาวน์โหลด คัดลอกลิงก์ หรือบันทึกรูปในตะกร้าโปร แล้วจะขึ้นที่นี่</p>'); }
 const dlHtml=async r=>(await dlDo('html','readonly',t=>t.objectStore('html').get(r.id)))||(await buildShareHtml(r.m)).html;
 $('#dlList').addEventListener('click',async e=>{ const o=e.target.closest('[data-dlo]'); if(o){ DLOPEN=DLOPEN===o.dataset.dlo?'':o.dataset.dlo; dlPaint(); return; }
   const b=e.target.closest('[data-dla]'), r=b&&DL.find(x=>x.id===DLOPEN); if(!r)return; const act=b.dataset.dla;
@@ -1655,6 +1675,7 @@ $('#dlList').addEventListener('click',async e=>{ const o=e.target.closest('[data
   const win=act==='open'?window.open('','_blank'):null, txt=b.textContent; b.disabled=true;
   try{ if(act==='open'){ const u=URL.createObjectURL(new Blob([await dlHtml(r)],{type:'text/html;charset=utf-8'})); if(win) win.location=u; else location.href=u; }
     if(act==='file'){ b.textContent='กำลังโหลด…'; const d=new Date(r.at); saveFile(await dlHtml(r),r.file||`TERRY-${r.m.title.replace(/[^\w.ก-๙]+/g,'-')}-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.html`); }
+    if(act==='pic'){ b.textContent='กำลังวาด…'; const p=await picFiles(r.m); await giveFiles(p.files); missNote(p.miss); }
     if(act==='link'){ const l=await linkOf(r.m); if(await copyText(l.url)) b.textContent='✓ คัดลอกแล้ว'; lostNote(l.lost); }
   }catch(err){ if(win)win.close(); alert('ทำไม่สำเร็จ: '+((err&&err.message)||err)); }
   setTimeout(()=>{ b.textContent=txt; b.disabled=false; },act==='link'?1500:300); });
