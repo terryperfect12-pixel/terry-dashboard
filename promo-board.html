@@ -671,7 +671,7 @@
   <div id="cartFootWrap"></div>
 </div>
 
-<script src="promo-share.js"></script>
+<script>document.write('<script src="promo-share.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const $=s=>document.querySelector(s);
 function openRecord(){ const fr=document.getElementById('recFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src','index.html?tool=promos&embed=1'); document.getElementById('recModal').classList.remove('hidden'); }
@@ -1594,7 +1594,9 @@ function shareItems(){ const items=cartChecked();  // same grouping rules as car
 // the page itself is drawn by promo-share.js (also used by promo-view.html for share links)
 function shareModel(){ const camp=CARTTYPE==='flash sale CEO live'?'Flash Sale':(CARTTYPE==='AWO'?'':CARTTYPE);
   return { title:CARTNAME.trim()||(camp?'โปร '+camp:'โปรโมชัน TERRY'), camp:camp||'โปรประจำเดือน', month:MONTH||SHEET_MONTH, live:CARTLIVE, set:CARTMODE==='set', its:shareItems() }; }
-async function buildShareHtml(m){
+// always draw with the newest promo-share.js: the browser keeps its own copy for 10 minutes, and this page may have been open for days
+const freshShare=()=>new Promise(ok=>{ const s=document.createElement('script'); s.src='promo-share.js?v='+Date.now(); s.onload=s.onerror=()=>{ s.remove(); ok(); }; document.head.append(s); });
+async function buildShareHtml(m){ await freshShare();
   const tr=await fetch('promo-share-template.html?cb='+Date.now()); if(!tr.ok) throw new Error('โหลดแม่แบบไม่ได้ ('+tr.status+')');
   const tpl=await tr.text(), urls=PromoShare.images(m.its), got=new Map(); let miss=0, next=0;
   await Promise.all(Array.from({length:6},async()=>{ while(next<urls.length){ const u=urls[next++], r=await shareImg(u); got.set(u,r.src); if(!r.ok)miss++; } }));

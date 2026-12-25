@@ -11,12 +11,12 @@
 </head>
 <body>
 <p id="m">กำลังเปิดโปรโมชัน…</p>
-<script src="promo-share.js"></script>
+<script>document.write('<script src="promo-share.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 (async()=>{ const say=t=>document.getElementById('m').textContent=t, h=location.hash.slice(1);
   if(!h) return say('ลิงก์ไม่ครบ ขอลิงก์ใหม่จากคนส่งอีกครั้งนะครับ');
   let m; try{ m=await PromoShare.decode(h); }catch{ return say('ลิงก์นี้ไม่สมบูรณ์ อาจถูกตัดตอนคัดลอก ขอลิงก์ใหม่จากคนส่งอีกครั้งนะครับ'); }
-  try{ const r=await fetch('promo-share-template.html'); if(!r.ok) throw 0; const small='-resize-webp:800:800.webp', full='-origin-jpeg.jpeg';   // phones: an 800px picture instead of the 2-3 thousand px original
+  try{ const r=await fetch('promo-share-template.html?v='+Date.now()); if(!r.ok) throw 0; const small='-resize-webp:800:800.webp', full='-origin-jpeg.jpeg';   // phones: an 800px picture instead of the 2-3 thousand px original
     const keep=`<script>addEventListener('hashchange',()=>location.reload());addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('${small}'))i.src=i.src.replace('${small}','${full}')},true)<\/script>`;
     const html=PromoShare.render(m,await r.text(),u=>u.replace(full,small)).replace('</head>',()=>keep+'</head>');
     document.open(); document.write(html); document.close(); }
