@@ -124,7 +124,6 @@
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SHEET='1uc46n128puQkaUQJ_eiy3ZhRgSUeSRcE50HKB3H5a-Q';
 const GEO_URL='https://cdn.jsdelivr.net/gh/chingchai/OpenGISData-Thailand@master/provinces.geojson';
 const DIST_URL='https://cdn.jsdelivr.net/gh/chingchai/OpenGISData-Thailand@master/districts.geojson';
 const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;};
@@ -132,31 +131,14 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const kOf=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':fmt(n);
 const parseTs=s=>{ const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/); return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime():0; };
 const DAY=864e5;
-function parseCSV(t){const R=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else{if(h==='"')q=true;else if(h===','){r.push(c);c=""}else if(h==='\n'){r.push(c);R.push(r);r=[];c=""}else if(h==='\r'){}else c+=h}}if(c!==""||r.length){r.push(c);R.push(r)}return R}
-async function csv(gid){const t=await (await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/export?format=csv&gid=${gid}&cb=${Date.now()}`)).text();return t.trim().startsWith('<')?[]:parseCSV(t);}
-
-/* ---- province name normalizer → canonical Thai (77) ---- */
-let CANON=new Map();        // normalized key → canonical pro_th
-let CANON_EN=new Map();     // normalized english → pro_th
+const getSum=async name=>{const r=await fetch('./order-sum/'+name,{cache:'no-cache'}); if(!r.ok) throw new Error('โหลดยอดสรุปไม่ได้ (HTTP '+r.status+')'); return r.json();};
 const stripTone=s=>String(s||'').replace(/[ัิ-ฺ็-๎\s]/g,'').toLowerCase();
-const ALIAS={ 'กรุงเทพฯ':'กรุงเทพมหานคร','กทม':'กรุงเทพมหานคร','กรุงเทพ':'กรุงเทพมหานคร','บางกอก':'กรุงเทพมหานคร','กรุงเทพมหานคร(bangkok)':'กรุงเทพมหานคร' };
-function buildCanon(geo){ geo.features.forEach(f=>{ const th=f.properties.pro_th, en=f.properties.pro_en;
-  CANON.set(stripTone(th), th); if(en) CANON_EN.set(String(en).toLowerCase().replace(/\s/g,''), th); }); }
-function matchProvince(raw){ let s=String(raw||'').trim(); if(!s) return null;
-  if(ALIAS[s]) return ALIAS[s];
-  // strip municipal / admin prefixes
-  s=s.replace(/^(เทศบาลนคร|เทศบาลเมือง|เทศบาลตำบล|อบต\.?|องค์การบริหารส่วนตำบล|อำเภอเมือง|อ\.เมือง|จังหวัด|จ\.)/,'').trim();
-  const n=stripTone(s); if(CANON.has(n)) return CANON.get(n);
-  const en=String(s).toLowerCase().replace(/\s/g,''); if(CANON_EN.has(en)) return CANON_EN.get(en);
-  for(const [k,v] of CANON){ if(n&&(n.startsWith(k)||k.startsWith(n))&&Math.abs(n.length-k.length)<=3) return v; }
-  return null;
-}
 const cleanDistrict=s=>String(s||'').replace(/^(อำเภอ|อ\.|เขต|เทศบาลนคร|เทศบาลเมือง|เทศบาลตำบล)\s*/,'').trim();
 
 /* ---- data ---- */
 let TABS=[], RAW={}, GEO=null, AGG=null, METRIC='orders', SELTAB=null;
 let MODE='value', PLAYING=false, GROWTH=null, DISTGEO=null, distLayer=null, FIXEDBREAKS=null, FOCUS=false, FOCUSPROV=null;
-let CUST={};   // brand -> pooled order-level customer data (buyer identity used only to COUNT, never shown)
+let CUST={};   // brand -> pre-counted customer numbers (order-sum/, no buyer data)
 const METRIC_LABEL={orders:'ออเดอร์',sales:'ยอดขาย (บาท)',aov:'AOV (บาท/ออเดอร์)',units:'จำนวนชิ้น'};
 const MINUM={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function tabMeta(name){ const b=/benutra/i.test(name)?'Benutra':/gala/i.test(name)?'Gala':/terry/i.test(name)?'Terry':'?';
@@ -164,80 +146,49 @@ function tabMeta(name){ const b=/benutra/i.test(name)?'Benutra':/gala/i.test(nam
   const mm=(name.match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i)||[''])[0].toLowerCase();
   const mi=MINUM[mm]||0, now=new Date(), y=+(name.match(/20[2-4]\d/)||[])[0]||(mi>now.getMonth()+2?now.getFullYear()-1:now.getFullYear());   // tabs carry no year
   return { brand:b, month:M[mm]||'', mi, y, label:b+(M[mm]?' · '+M[mm]+' '+y:'') }; }
-async function enumTabs(){
-  try{ const html=await (await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/htmlview?cb=${Date.now()}`)).text();
-    const re=/items\.push\(\{name:\s*"([^"]+)",\s*pageUrl[^}]*?gid=(\d+)/g; let m; const out=[];
-    while((m=re.exec(html))) out.push({ name:m[1], gid:m[2], ...tabMeta(m[1]) });
-    if(out.length) return out;
-  }catch{}
-  // fallback to known tabs
-  return [ {name:'Terry Oct',gid:'0'},{name:'Terry Sep',gid:'930696133'},{name:'Terry Aug',gid:'1575732172'},{name:'Benutra Oct',gid:'872548769'},{name:'Gala Oct',gid:'1811880977'} ].map(t=>({...t,...tabMeta(t.name)}));
-}
-/* parse ONE tab into PII-free rows (only geo + amount + status + channel) */
+async function enumTabs(){ return (await getSum('index.json')).tabs.map(t=>({...t,...tabMeta(t.name)})); }
+/* n = orders in this channel · n0 = share of the all-channel count (one order can span channels)
+   one month's totals: province × district × channel × cancelled? (order-sum/ — no order ids, buyers or addresses;
+   rebuild with td/order-tools/order-summary.js) */
 async function loadTab(gid){ if(RAW[gid]) return RAW[gid];
-  const g=await csv(gid); if(!g.length){ RAW[gid]=[]; return RAW[gid]; }
-  const H=g[0], ci=n=>H.indexOf(n);
-  const cOid=ci('Order ID'),cProv=ci('Province'),cDist=ci('District')>=0?ci('District'):ci('Districts'),
-        cSub=ci('SKU Subtotal After Discount')>=0?ci('SKU Subtotal After Discount'):ci('Order Amount'),
-        cQty=ci('Quantity'),cStat=ci('Order Status'),cChan=ci('Order Channel'),cProd=ci('Product Name'),
-        cBuyer=ci('Buyer Username'),cCreated=ci('Created Time');
-  const rows=[];
-  for(let i=1;i<g.length;i++){ const r=g[i]; const oid=r[cOid]; if(!oid)continue;
-    rows.push({ oid, prov:matchProvince(r[cProv]), dist:cleanDistrict(r[cDist]),
-      sub:num(r[cSub]), qty:num(r[cQty]), cancel:/cancel/i.test(String(r[cStat]||'')), chan:String(r[cChan]||'').trim()||'—', prod:String(r[cProd]||'').trim(),
-      buyer:String(r[cBuyer]||'').trim(), ts:parseTs(r[cCreated]) }); }
-  RAW[gid]=rows; return rows;
+  const D=await getSum('map-'+gid+'.json');
+  return RAW[gid]=D.cells.map(([prov,dist,chan,cancel,n,n0,lines,ps])=>({ prov:prov||null, dist, chan, cancel:!!cancel, n, n0, lines, prods:ps.map(([p,q,s])=>[D.products[p],q,s]),
+    qty:ps.reduce((a,x)=>a+x[1],0), sub:ps.reduce((a,x)=>a+x[2],0) }));
 }
 /* aggregate current tab under filters → per-province + per-district */
 function aggregate(){ return aggregateRows(RAW[SELTAB.gid]||[]); }
 function aggregateRows(rows){ const exCancel=$('#exCancel').checked; const chan=$('#chanSel').value;
-  const prov={}; const seenO=new Set(); let tOrders=new Set(), tSales=0, tUnits=0, dropped=0; const chans=new Set();
+  const prov={}; let tOrders=0, tSales=0, tUnits=0, dropped=0; const chans=new Set();
   for(const r of rows){ if(r.chan) chans.add(r.chan);
     if(exCancel&&r.cancel) continue; if(chan&&r.chan!==chan) continue;
-    if(!r.prov){ dropped++; continue; }
-    const p=prov[r.prov]=prov[r.prov]||{orders:new Set(),sales:0,units:0,dist:{}};
-    p.orders.add(r.oid); p.sales+=r.sub; p.units+=r.qty;
-    tOrders.add(r.oid); tSales+=r.sub; tUnits+=r.qty;
-    const d=r.dist||'(ไม่ระบุอำเภอ)'; const dd=p.dist[d]=p.dist[d]||{orders:new Set(),sales:0,units:0};
-    dd.orders.add(r.oid); dd.sales+=r.sub; dd.units+=r.qty;
+    if(!r.prov){ dropped+=r.lines; continue; }
+    const p=prov[r.prov]=prov[r.prov]||{orders:0,sales:0,units:0,dist:{}};
+    p.orders+=chan?r.n:r.n0; p.sales+=r.sub; p.units+=r.qty;
+    tOrders+=chan?r.n:r.n0; tSales+=r.sub; tUnits+=r.qty;
+    const d=r.dist||'(ไม่ระบุอำเภอ)'; const dd=p.dist[d]=p.dist[d]||{orders:0,sales:0,units:0};
+    dd.orders+=chan?r.n:r.n0; dd.sales+=r.sub; dd.units+=r.qty;
   }
-  const P={}; for(const k in prov){ const o=prov[k]; const orders=o.orders.size;
+  const P={}; for(const k in prov){ const o=prov[k]; const orders=o.orders;
     P[k]={ orders, sales:o.sales, units:o.units, aov:orders?o.sales/orders:0,
-      dist:Object.entries(o.dist).map(([n,d])=>({n, orders:d.orders.size, sales:d.sales, units:d.units, aov:d.orders.size?d.sales/d.orders.size:0})).sort((a,b)=>b.orders-a.orders) }; }
-  return { prov:P, total:{orders:tOrders.size, sales:tSales, units:tUnits, aov:tOrders.size?tSales/tOrders.size:0, provinces:Object.keys(P).length, dropped}, chans:[...chans].sort() };
+      dist:Object.entries(o.dist).map(([n,d])=>({n, orders:d.orders, sales:d.sales, units:d.units, aov:d.orders?d.sales/d.orders:0})).sort((a,b)=>b.orders-a.orders) }; }
+  return { prov:P, total:{orders:tOrders, sales:tSales, units:tUnits, aov:tOrders?tSales/tOrders:0, provinces:Object.keys(P).length, dropped}, chans:[...chans].sort() };
 }
 const metricVal=(o,m)=>!o?0:(m==='orders'?o.orders:m==='sales'?o.sales:m==='units'?o.units:o.aov);
 /* top products for one district (scans the current tab under filters; PII-free) */
 function districtProducts(prov,distName){ const rows=RAW[SELTAB.gid]||[]; const exCancel=$('#exCancel').checked; const chan=$('#chanSel').value;
-  const key=normD(distName); const prods={}; const ord=new Set(); let sales=0,units=0;
+  const key=normD(distName); const prods={}; let ord=0, sales=0,units=0;
   for(const r of rows){ if(exCancel&&r.cancel)continue; if(chan&&r.chan!==chan)continue; if(r.prov!==prov)continue;
-    if(normD(r.dist||'(ไม่ระบุอำเภอ)')!==key)continue; ord.add(r.oid); sales+=r.sub; units+=r.qty;
-    const nm=r.prod||'(ไม่ระบุสินค้า)'; const p=prods[nm]=prods[nm]||{qty:0,sales:0}; p.qty+=r.qty; p.sales+=r.sub; }
-  return { orders:ord.size, sales, units, aov:ord.size?sales/ord.size:0,
+    if(normD(r.dist||'(ไม่ระบุอำเภอ)')!==key)continue; ord+=chan?r.n:r.n0; sales+=r.sub; units+=r.qty;
+    for(const [name,q,s] of r.prods){ const nm=name||'(ไม่ระบุสินค้า)'; const p=prods[nm]=prods[nm]||{qty:0,sales:0}; p.qty+=q; p.sales+=s; } }
+  return { orders:ord, sales, units, aov:ord?sales/ord:0,
     prods:Object.entries(prods).map(([n,p])=>({n,qty:p.qty,sales:p.sales})).sort((a,b)=>b.qty-a.qty) }; }
 
-/* ===== customer new/returning + repeat analysis (pools ALL months of the brand) =====
-   Buyer Username is used ONLY as a grouping key to COUNT customers — never displayed or stored. */
-async function ensureCust(brand){ if(CUST[brand]) return CUST[brand];
-  const months=TABS.filter(t=>t.brand===brand); await Promise.all(months.map(t=>loadTab(t.gid)));
-  const orders=new Map(), firstByBuyer=new Map(); let maxTs=0;
-  for(const t of months){ for(const r of (RAW[t.gid]||[])){ if(!r.buyer)continue;
-    if(!orders.has(r.oid)) orders.set(r.oid,{buyer:r.buyer,ts:r.ts,prov:r.prov,dist:r.dist,cancel:r.cancel,chan:r.chan});
-    if(r.ts>maxTs)maxTs=r.ts; const f=firstByBuyer.get(r.buyer); if(f==null||(r.ts&&r.ts<f)) firstByBuyer.set(r.buyer,r.ts); } }
-  return CUST[brand]={orders,firstByBuyer,maxTs};
-}
+/* ===== customer new/returning + repeat numbers (all months of the brand, already counted) ===== */
+async function ensureCust(brand){ return CUST[brand]||(CUST[brand]=await getSum('map-customers-'+brand+'.json')); }
 function customerStats(prov,dist){ const c=CUST[SELTAB.brand]; if(!c) return null;
-  const exCancel=$('#exCancel').checked, chan=$('#chanSel').value, dkey=dist?normD(dist):null;
-  const byBuyer=new Map();
-  c.orders.forEach(o=>{ if(exCancel&&o.cancel)return; if(chan&&o.chan!==chan)return; if(o.prov!==prov)return; if(dkey&&normD(o.dist||'')!==dkey)return;
-    let a=byBuyer.get(o.buyer); if(!a){a=[];byBuyer.set(o.buyer,a);} if(o.ts)a.push(o.ts); });
-  const d30=c.maxTs-30*DAY; const monStart=new Date(SELTAB.y,SELTAB.mi-1,1).getTime(), monEnd=new Date(SELTAB.y,SELTAB.mi,1).getTime();
-  let total=0,repeat=0,rep3=0,active30=0,rep60=0,newM=0,retM=0;
-  byBuyer.forEach((ts,buyer)=>{ total++; const n=ts.length; if(n>=2)repeat++; if(n>=3)rep3++;
-    if(ts.some(t=>t>=d30))active30++;
-    ts.sort((a,b)=>a-b); for(let i=1;i<n;i++){ if(ts[i]-ts[i-1]<=60*DAY){rep60++;break;} }
-    if(ts.some(t=>t>=monStart&&t<monEnd)){ const first=c.firstByBuyer.get(buyer); if(first>=monStart)newM++; else retM++; } });
-  return { total, repeat, rep3, active30, rep60, newM, retM, repeatPct: total?repeat/total*100:0 };
+  const a=c.g[[$('#exCancel').checked?1:0,$('#chanSel').value,prov,dist?normD(dist):''].join('|')]; if(!a) return null;
+  const i=c.months.indexOf(SELTAB.y+'-'+SELTAB.mi), [total,repeat,rep3,active30,rep60]=a;
+  return { total, repeat, rep3, active30, rep60, newM:i<0?0:a[5+2*i], retM:i<0?0:a[6+2*i], repeatPct: total?repeat/total*100:0 };
 }
 function custBlock(prov,dist){ const s=customerStats(prov,dist); if(!s||!s.total) return '<div style="color:var(--muted);font-size:12px">— ไม่มีข้อมูลลูกค้า</div>';
   const bar=(lab,v,color)=>{ const pct=s.total?v/s.total*100:0; return `<div class="drow"><div class="t"><span class="nm">${lab}</span><span class="vv">${fmt(v)} <span style="color:var(--muted);font-weight:600">${pct.toFixed(0)}%</span></span></div><div class="bar2"><i style="width:${Math.max(2,pct)}%;background:${color}"></i></div></div>`; };
@@ -432,7 +383,7 @@ $('#playBtn').addEventListener('click',playLapse);
 /* ---- boot ---- */
 (async()=>{ try{
   const [geo,tabs]=await Promise.all([ (await fetch(GEO_URL)).json(), enumTabs() ]);
-  GEO=geo; TABS=tabs; buildCanon(GEO);
+  GEO=geo; TABS=tabs;
   $('#tabSel').innerHTML=TABS.map(t=>`<option value="${t.gid}">${t.label}</option>`).join('');
   SELTAB=TABS.find(t=>t.brand==='Terry'&&/ต\.ค/.test(t.month))||TABS[0];
   $('#tabSel').value=SELTAB.gid;

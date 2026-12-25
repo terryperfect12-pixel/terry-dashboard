@@ -159,14 +159,13 @@ const isCancel=s=>/cancel|return|refund|ยกเลิก|คืน/i.test(Stri
 const brandOf=s=>{const n=String(s||'').toLowerCase();return /terry|เธอร์รี่/.test(n)?'Terry':/benutra/.test(n)?'Benutra':/gala|camille/.test(n)?'Gala':'';};
 
 const F_SELF_LIVE='1PZjve_Ud_JdaMIwzEM5SHcAYsckotMIEdLUahCAvn1s';
-const ORDER='1uc46n128puQkaUQJ_eiy3ZhRgSUeSRcE50HKB3H5a-Q';
 const SL={gmv:5,paidOrd:11,units:13,avgP:16,viewers:18,views:19,imp:25,ctr:27};
-const OC={status:1,product:7,qty:9,sub:15,created:24,handle:56,buyer:38};
+
 
 async function tabs(id){try{const h=await(await fetch(`https://docs.google.com/spreadsheets/d/${id}/htmlview`)).text();const re=/\{name:\s*"([^"]+)"[^}]*?gid:\s*"?(\d+)"?/g;const o=[];let m;while((m=re.exec(h)))o.push({name:m[1],gid:m[2]});return o;}catch{return[];}}
 async function csvTab(id,gid){try{const t=await(await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`)).text();return t.trim().startsWith('<')?[]:parseCSV(t);}catch{return[];}}
 
-let LIVE_ROWS=[], ORDER_ROWS=[];   // raw parsed (Terry, ALL months)
+let LIVE_ROWS=[], ORDER_ROWS=[], REPEAT={};   // raw parsed (Terry, ALL months)
 async function loadAll(){
   // self-live: EVERY Terry tab (Jul–Oct …) so lives line up with whatever order month is picked
   const slTerry=(await tabs(F_SELF_LIVE)).filter(t=>brandOf(t.name)==='Terry');
@@ -174,11 +173,9 @@ async function loadAll(){
   for(const g0 of slGrids){ const at=Math.max(0,...g0.slice(1,12).map(r=>r.slice(0,4).findIndex(c=>/^\d{15,21}$/.test(String(c).trim())))); const g=at?g0.map(r=>r.slice(at)):g0;   /* "July Terry" has an empty first column */
    for(let i=1;i<g.length;i++){const r=g[i];const handle=String(r[2]||'').trim().toLowerCase();const name=String(r[1]||'').trim();if(!handle&&!name)continue;
     LIVE_ROWS.push({handle, name, d:affISO(r[3]), hr:affHour(r[3]), dur:String(r[4]||''), gmv:num(r[SL.gmv]), paidOrd:num(r[SL.paidOrd]), units:num(r[SL.units]), avgP:num(r[SL.avgP]), views:num(r[SL.views]), imp:num(r[SL.imp]), ctr:String(r[SL.ctr]||'')});} }
-  // orders: EVERY Terry tab (Terry Sep / Terry Oct …)
-  const oTerry=(await tabs(ORDER)).filter(t=>brandOf(t.name)==='Terry');
-  const oGrids=await Promise.all(oTerry.map(t=>csvTab(ORDER, t.gid)));
-  for(const og of oGrids){ for(let i=1;i<og.length;i++){const r=og[i];if(!r||!r[0])continue;if(isCancel(r[OC.status]))continue;const handle=String(r[OC.handle]||'').trim().toLowerCase();if(!handle)continue;
-    ORDER_ROWS.push({handle, d:ordDay(r[OC.created]), qty:num(r[OC.qty]), sub:num(r[OC.sub]), buyer:String(r[OC.buyer]||'').trim(), oid:String(r[0]).trim()});} }
+  // orders: day totals per creator + repeat-buyer counts (order-sum/live-Terry.json — no order ids or buyers)
+  const S=await(await fetch('./order-sum/live-Terry.json',{cache:'no-cache'})).json();
+  ORDER_ROWS=S.days.map(([handle,d,n,qty,sub])=>({handle,d,n,qty,sub})); REPEAT=S.repeat;
 }
 const TH_MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const mkLabel=mk=>{const[y,m]=mk.split('-').map(Number);return TH_MO[m-1]+' '+y;};
@@ -208,7 +205,7 @@ function render(handle, mk){
   const ords=ORDER_ROWS.filter(o=>o.handle===handle&&inMonth(o.d));
   // daily order agg
   const byDay=new Map();
-  for(const o of ords){const D=byDay.get(o.d)||{sales:0,units:0,ord:new Set(),buyers:new Set()};D.sales+=o.sub;D.units+=o.qty;D.ord.add(o.oid);if(o.buyer)D.buyers.add(o.buyer);byDay.set(o.d,D);}
+  for(const o of ords){const D=byDay.get(o.d)||{sales:0,units:0,ord:0};D.sales+=o.sub;D.units+=o.qty;D.ord+=o.n;byDay.set(o.d,D);}
   const days=[...byDay.keys()].sort();
   // live by day
   const liveByDay=new Map();
@@ -241,7 +238,7 @@ function render(handle, mk){
   let bars = days.map(d=>{
     const x=byDay.get(d), isLive=liveByDay.has(d), lg=isLive?liveByDay.get(d).gmv:0;
     const h=Math.max(2,Math.round(x.sales/maxS*H));
-    const tip=`${dLabel(d)} · ยอด ${money(x.sales)} · ${x.units} ชิ้น · ${x.ord.size} ออเดอร์`+(isLive?` · ไลฟ์ ${liveByDay.get(d).n} รอบ (${money(lg)})`:' · ไม่มีไลฟ์');
+    const tip=`${dLabel(d)} · ยอด ${money(x.sales)} · ${x.units} ชิ้น · ${x.ord} ออเดอร์`+(isLive?` · ไลฟ์ ${liveByDay.get(d).n} รอบ (${money(lg)})`:' · ไม่มีไลฟ์');
     return `<div class="tday${isLive?' live':''}"><div class="tv">${kB(x.sales)}</div><div class="tbarbox"><div class="tbar" style="height:${h}px" title="${esc(tip)}"></div></div>`+
       `<div class="tlbl">${dLabel(d)}</div>${isLive?`<div class="tlive" title="${liveByDay.get(d).n} ไลฟ์">📺 ${liveByDay.get(d).n}</div>`:'<div class="tlive" style="color:var(--muted)">—</div>'}</div>`;
   }).join('');
@@ -274,17 +271,11 @@ function render(handle, mk){
       `<td class="n">${conv.toFixed(1)}%</td><td class="n">${money(gpi)}</td><td>${pill}</td></tr>`;
   }).join('') : '<tr><td colspan="10" class="muted" style="padding:20px;text-align:center">ไม่มีข้อมูลไลฟ์</td></tr>';
 
-  // ---- 3) repeat purchase (by buyer id, aggregate only) ----
-  const byBuyer=new Map();
-  for(const o of ords){ if(!o.buyer)continue; const b=byBuyer.get(o.buyer)||new Set(); b.add(o.d); byBuyer.set(o.buyer,b); }
-  const buyers=[...byBuyer.values()]; const totalBuyers=buyers.length;
-  const repeat=buyers.filter(s=>s.size>=2).length;
+  // ---- 3) repeat purchase (counts from the summary file) ----
+  const [totalBuyers,repeat,cohort,returned]=REPEAT[handle+'|'+MK]||[0,0,0,0];
   const repeatRate=totalBuyers?repeat/totalBuyers*100:0;
-  // campaign cohort = buyers who bought on topDay; of those, how many bought a LATER day too
-  let cohort=0, returned=0;
-  for(const [b,ds] of byBuyer){ if(ds.has(topDay)){ cohort++; for(const d of ds){ if(d>topDay){ returned++; break; } } } }
   const cohortRate=cohort?returned/cohort*100:0;
-  $('#rpSub').textContent=`นับจาก Buyer ID (ไม่โชว์ข้อมูลส่วนตัว) · ข้อมูลช่วง ${days[0]?dLabel(days[0]):''}–${days[days.length-1]?dLabel(days[days.length-1]):''} (สั้น ~${days.length} วัน)`;
+  $('#rpSub').textContent=`ยอดสรุปจำนวนคน (ไม่มีข้อมูลรายคน) · ข้อมูลช่วง ${days[0]?dLabel(days[0]):''}–${days[days.length-1]?dLabel(days[days.length-1]):''} (สั้น ~${days.length} วัน)`;
   $('#rp').innerHTML =
     rpCard('ผู้ซื้อทั้งหมด', nf.format(totalBuyers)+' คน', 'ไม่ซ้ำ') +
     rpCard('ซื้อซ้ำ ≥2 วัน', repeatRate.toFixed(1)+'%', nf.format(repeat)+' คน', repeatRate) +

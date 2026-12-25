@@ -228,7 +228,7 @@
    </div>
   </div>
 
-  <div id="emptyState" class="empty">กำลังโหลดข้อมูลออเดอร์จาก Google Sheet…</div>
+  <div id="emptyState" class="empty">กำลังโหลดยอดสรุปออเดอร์…</div>
 </div>
 
 <div class="drop" id="drop"><div>วางไฟล์ออเดอร์ที่นี่<br><small class="muted">.xlsx .xls หรือ .csv</small></div></div>
@@ -321,10 +321,12 @@ function buildOrders(aoa, fileName, platform, brand){
 }
 
 /* ---------- state + aggregation ---------- */
+/* ชุดนับออเดอร์: ไฟล์ที่อัปโหลดนับทีละออเดอร์ · ไฟล์ยอดสรุปหนึ่งรายการแทนหลายออเดอร์ (n) */
+class Cnt { constructor(){ this.m = new Map(); this.size = 0; } add(id, n = 1){ if (!this.m.has(id)){ this.m.set(id, n); this.size += n; } } forEach(f){ this.m.forEach((n, id) => f(id, n)); } }
 const state = { orders:[], exclCancel:true, day:null, platFilter:'all', brandFilter:'all' };
-function emptyHours(){ return Array.from({length:24}, () => ({ ord:new Set(), units:0, sales:0, prod:new Map() })); }
+function emptyHours(){ return Array.from({length:24}, () => ({ ord:new Cnt(), units:0, sales:0, prod:new Map() })); }
 function aggregate(){
-  const days = new Map(); let anyTime = false, tOrd = new Set(), tUnits = 0, tSales = 0;
+  const days = new Map(); let anyTime = false, tOrd = new Cnt(), tUnits = 0, tSales = 0;
   for (const o of state.orders){
     if (state.exclCancel && o.cancel) continue;
     if (state.platFilter !== 'all' && o.platform !== state.platFilter) continue;
@@ -332,15 +334,15 @@ function aggregate(){
     const at = o.orderAt; const dk = at ? dayKey(at) : '(ไม่มีวันที่)'; const hr = at ? at.getHours() : 0;
     if (at && (at.getHours() || at.getMinutes())) anyTime = true;
     let d = days.get(dk);
-    if (!d){ d = { dk, at, ord:new Set(), units:0, sales:0, hours:emptyHours(), prod:new Map() }; days.set(dk, d); }
-    d.ord.add(o.id); tOrd.add(o.id);
-    const H = d.hours[hr]; H.ord.add(o.id);
+    if (!d){ d = { dk, at, ord:new Cnt(), units:0, sales:0, hours:emptyHours(), prod:new Map() }; days.set(dk, d); }
+    d.ord.add(o.id, o.n); tOrd.add(o.id, o.n);
+    const H = d.hours[hr]; H.ord.add(o.id, o.n);
     for (const it of o.items){
       const u = it.qty || 0, v = it.val || 0;
       d.units += u; d.sales += v; H.units += u; H.sales += v; tUnits += u; tSales += v;
       const key = it.sku || it.name || '(ไม่ระบุ)';
-      let p = d.prod.get(key); if (!p){ p = { name:it.name || key, sku:it.sku || '', platform:o.platform, brand:o.brand, units:0, sales:0, ord:new Set() }; d.prod.set(key, p); }
-      p.units += u; p.sales += v; p.ord.add(o.id); if (it.name) p.name = it.name;
+      let p = d.prod.get(key); if (!p){ p = { name:it.name || key, sku:it.sku || '', platform:o.platform, brand:o.brand, units:0, sales:0, ord:new Cnt() }; d.prod.set(key, p); }
+      p.units += u; p.sales += v; p.ord.add(o.id, it.n); if (it.name) p.name = it.name;
       // per-hour product (for "สินค้าขายดีแต่ละชั่วโมง")
       let hp = H.prod.get(key); if (!hp){ hp = { name:it.name || key, sku:it.sku || '', platform:o.platform, brand:o.brand, units:0, sales:0 }; H.prod.set(key, hp); }
       hp.units += u; hp.sales += v; if (it.name) hp.name = it.name;
@@ -364,8 +366,8 @@ function renderFilters(){
   for (const o of state.orders){
     if (state.exclCancel && o.cancel) continue;
     const pl = o.platform || 'อื่นๆ', br = o.brand || 'อื่นๆ';
-    if (state.brandFilter === 'all' || o.brand === state.brandFilter) plats[pl] = (plats[pl] || 0) + 1;
-    if (state.platFilter === 'all' || o.platform === state.platFilter) brands[br] = (brands[br] || 0) + 1;
+    if (state.brandFilter === 'all' || o.brand === state.brandFilter) plats[pl] = (plats[pl] || 0) + (o.n || 1);
+    if (state.platFilter === 'all' || o.platform === state.platFilter) brands[br] = (brands[br] || 0) + (o.n || 1);
   }
   const order = (obj, pref) => [...pref.filter(k => k in obj), ...Object.keys(obj).filter(k => !pref.includes(k))];
   const PL = order(plats, PLAT_ORDER), BR = order(brands, BRAND_ORDER);
@@ -389,7 +391,7 @@ function render(){
   const allKeys = [...A.days.keys()].sort();
   // tiles
   renderFilters();
-  const platC = {}; for (const o of state.orders){ if (state.exclCancel && o.cancel) continue; if (state.brandFilter !== 'all' && o.brand !== state.brandFilter) continue; if (state.platFilter !== 'all' && o.platform !== state.platFilter) continue; const pl = o.platform || 'อื่นๆ'; platC[pl] = (platC[pl] || 0) + 1; }
+  const platC = {}; for (const o of state.orders){ if (state.exclCancel && o.cancel) continue; if (state.brandFilter !== 'all' && o.brand !== state.brandFilter) continue; if (state.platFilter !== 'all' && o.platform !== state.platFilter) continue; const pl = o.platform || 'อื่นๆ'; platC[pl] = (platC[pl] || 0) + (o.n || 1); }
   const platSub = Object.entries(platC).map(([k,v]) => k + ' ' + nf.format(v)).join(' · ');
   $('#tiles').innerHTML =
     tile('ออเดอร์รวม', nf.format(A.tOrders), platSub || (keys.length + ' วัน')) +
@@ -431,7 +433,7 @@ function render(){
   $('#colchart').innerHTML = keys.length ? keys.map(colDay).join('') : '<div class="empty" style="padding:30px">ไม่มีข้อมูลรายวัน</div>';
 
   // build the view (a single day or all days aggregated) · a picked no-order day → empty view
-  const view = cur === 'all' ? mergeAll(A.days) : (A.days.get(cur) || { ord:new Set(), units:0, sales:0, hours:emptyHours(), prod:new Map() });
+  const view = cur === 'all' ? mergeAll(A.days) : (A.days.get(cur) || { ord:new Cnt(), units:0, sales:0, hours:emptyHours(), prod:new Map() });
   const label = cur === 'all' ? 'ทุกวันรวมกัน' : (cur==='(ไม่มีวันที่)' ? 'ไม่มีวันที่' : dLabel(cur));
 
   // previous day (only for a selected specific day) → product-level increase/decrease
@@ -514,12 +516,12 @@ function renderHeatmap(A, cur){
     '<span>มาก</span><span style="opacity:.7">· ช่องว่าง = ไม่มีออเดอร์ · เข้มสุด = ' + nf.format(maxCell) + ' ออเดอร์/ชม.</span>';
 }
 function mergeAll(days){
-  const view = { ord:new Set(), units:0, sales:0, hours:emptyHours(), prod:new Map() };
+  const view = { ord:new Cnt(), units:0, sales:0, hours:emptyHours(), prod:new Map() };
   for (const d of days.values()){
-    d.ord.forEach(id => view.ord.add(id)); view.units += d.units; view.sales += d.sales;
-    for (let h=0;h<24;h++){ const S=d.hours[h], T=view.hours[h]; S.ord.forEach(id=>T.ord.add(id)); T.units+=S.units; T.sales+=S.sales;
+    d.ord.forEach((id,n) => view.ord.add(id,n)); view.units += d.units; view.sales += d.sales;
+    for (let h=0;h<24;h++){ const S=d.hours[h], T=view.hours[h]; S.ord.forEach((id,n)=>T.ord.add(id,n)); T.units+=S.units; T.sales+=S.sales;
       for (const [k,p] of S.prod){ let w=T.prod.get(k); if(!w){w={name:p.name,sku:p.sku,platform:p.platform,brand:p.brand,units:0,sales:0};T.prod.set(k,w);} w.units+=p.units; w.sales+=p.sales; if(p.name)w.name=p.name; } }
-    for (const [k,p] of d.prod){ let w=view.prod.get(k); if(!w){w={name:p.name,sku:p.sku,platform:p.platform,brand:p.brand,units:0,sales:0,ord:new Set()};view.prod.set(k,w);} w.units+=p.units; w.sales+=p.sales; p.ord.forEach(id=>w.ord.add(id)); if(p.name)w.name=p.name; }
+    for (const [k,p] of d.prod){ let w=view.prod.get(k); if(!w){w={name:p.name,sku:p.sku,platform:p.platform,brand:p.brand,units:0,sales:0,ord:new Cnt()};view.prod.set(k,w);} w.units+=p.units; w.sales+=p.sales; p.ord.forEach((id,n)=>w.ord.add(id,n)); if(p.name)w.name=p.name; }
   }
   return view;
 }
@@ -553,44 +555,21 @@ async function handleFiles(list){
   } catch (e){ showMsg('error', (e && e.message) ? e.message : String(e)); }
 }
 
-/* ---------- live load from the order Google Sheets (embedded) ----------
-   Two order sheets are wired in. We read every tab of each via the plain CSV
-   export endpoint (export?format=csv&gid=…) — reliable for both TikTok and
-   Shopee exports (gviz mangles the Shopee sheet). Orders from both platforms
-   merge by Order ID (id formats don't collide). */
-const ORDER_SHEETS = [
-  { platform:'TikTok', id:'1uc46n128puQkaUQJ_eiy3ZhRgSUeSRcE50HKB3H5a-Q' },
-  { platform:'Shopee', id:'1xWW-u1ebmnpmlde4k7GsXUCJLgecfOqWOkEyWbouAHY' },
-];
-async function sheetTabs(id){
-  try { const html = await (await fetch('https://docs.google.com/spreadsheets/d/' + id + '/htmlview')).text();
-    const re = /\{name:\s*"([^"]+)"[^}]*?gid:\s*"?(\d+)"?/g; const out = []; let m;
-    while ((m = re.exec(html))) out.push({ name:m[1], gid:m[2] });
-    return out.length ? out : [{ name:'', gid:'0' }];
-  } catch { return [{ name:'', gid:'0' }]; }
-}
+/* ---------- load the order SUMMARY (order-sum/sales.json) ----------
+   Counts and totals only: no order ids, buyers or addresses. One cell = platform × brand ×
+   cancelled? × day × hour. Rebuild with td/order-tools/order-summary.js. */
 async function loadFromSheet(){
-  showMsg('info', 'กำลังโหลดข้อมูลออเดอร์จาก Google Sheet …');
+  showMsg('info', 'กำลังโหลดยอดสรุปออเดอร์ …');
   try {
-    const XLSX = await loadXLSX();
-    const merged = new Map(); let tabCount = 0; const byPlat = {};
-    for (const S of ORDER_SHEETS){
-      const tabs = await sheetTabs(S.id);
-      for (const tab of tabs){
-        tabCount++;
-        const url = 'https://docs.google.com/spreadsheets/d/' + S.id + '/export?format=csv&gid=' + tab.gid;
-        let txt = ''; try { txt = await (await fetch(url)).text(); } catch { continue; }
-        if (!txt || txt.trim().startsWith('<')) continue;
-        const wb = XLSX.read(txt, { type:'string', raw:true });
-        const brand = brandOf(tab.name);
-        for (const nm of wb.SheetNames){ const ws = wb.Sheets[nm]; fixRange(XLSX, ws); const res = buildOrders(XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''}), S.platform + ' · ' + tab.name, S.platform, brand); if (res){ for (const o of res.orders) merged.set(o.id, o); byPlat[S.platform] = (byPlat[S.platform] || 0) + res.orders.length; break; } }
-      }
-    }
-    if (!merged.size) throw new Error('ไม่พบออเดอร์ในชีต — ตรวจว่าแชร์ “ทุกคนที่มีลิงก์ดูได้” และมีคอลัมน์ Order ID / Product Name');
-    state.orders = [...merged.values()]; state.day = null; buildSkuImg(); render();
-    const platTxt = Object.entries(byPlat).map(([k,v]) => k + ' ' + nf.format(v)).join(' · ');
-    showMsg('ok', 'โหลดจาก Google Sheet แล้ว ' + nf.format(merged.size) + ' ออเดอร์ (' + platTxt + ') · อัปเดต ' + new Date().toLocaleString('th-TH', {hour:'2-digit', minute:'2-digit'}) + ' น.');
-  } catch (e){ showMsg('error', 'โหลดจากชีตไม่สำเร็จ: ' + ((e && e.message) ? e.message : String(e))); }
+    const r = await fetch('./order-sum/sales.json', { cache:'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const D = await r.json(), byPlat = {};
+    state.orders = D.cells.map((c, i) => { const [platform, brand, cancel, d, h, n, items] = c; byPlat[platform] = (byPlat[platform] || 0) + n;
+      let orderAt = null; if (d){ const [y,m,dd] = d.split('-').map(Number); orderAt = new Date(y, m-1, dd, h); }
+      return { id:'s' + i, n, platform, brand, cancel:!!cancel, orderAt, items:items.map(x => ({ sku:D.skus[x[0]], name:D.names[x[1]], qty:x[2], val:x[3], n:x[4] })) }; });
+    state.day = null; buildSkuImg(); render();
+    const [y,m,dd] = D.asOf.split('-').map(Number);
+    showMsg('ok', 'ยอดสรุป ' + nf.format(D.total) + ' ออเดอร์ (' + Object.entries(byPlat).map(([k,v]) => k + ' ' + nf.format(v)).join(' · ') + ') · ข้อมูล ณ ' + dd + '/' + m + '/' + (y + 543));
+  } catch (e){ showMsg('error', 'โหลดยอดสรุปไม่สำเร็จ: ' + ((e && e.message) ? e.message : String(e))); }
 }
 
 /* ---------- copy ---------- */
@@ -618,7 +597,7 @@ $('#copyHour').addEventListener('click', () => {
   copyText(['รายชั่วโมง · ' + curLabel(), head.join('\t'), ...body].join('\n'), 'ตารางรายชั่วโมง');
 });
 $('#refreshSheet')?.addEventListener('click', loadFromSheet);
-// auto-load from the embedded order Google Sheets (TikTok + Shopee) on open
+// auto-load the order summary on open
 loadFromSheet();
 </script>
 </body>
