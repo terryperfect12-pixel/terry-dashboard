@@ -50,7 +50,22 @@
   .sitem .semoji{width:20px;text-align:center;flex:none;font-size:15px}
   .sidefoot{margin-top:auto;padding-top:12px}
   .side .back{margin:0;width:100%;justify-content:center}
+  /* download log */
+  .dlbox{display:flex;flex-direction:column;flex:1 1 260px;min-height:200px;margin-top:4px}
+  #dlN{display:inline-block;min-width:18px;text-align:center;border-radius:99px;background:var(--surface-2);color:var(--ink-2);padding:1px 6px;margin-left:4px} #dlN:empty{display:none}
+  #dlList{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+  .dl{flex:none;border:1px solid var(--line);border-radius:12px;background:var(--surface)} .dl.on{border-color:var(--accent)}
+  .dl-h{display:block;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:9px 11px;cursor:pointer;border-radius:12px} .dl-h:hover{background:var(--surface-2)}
+  .dl-h>b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere} .dl-h i{font-style:normal;color:var(--accent)}
+  .dl-h>span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .dl-tags em{display:inline-block;font-style:normal;font-weight:700;font-size:11px;border-radius:6px;padding:1px 6px;margin:3px 4px 0 0;background:var(--surface-2);color:var(--ink-2)}
+  .dl-b{border-top:1px solid var(--line);padding:9px 11px 11px} .dl-t{font-size:11.5px;line-height:1.5;color:var(--muted);margin-bottom:7px}
+  .dl-b ul{list-style:none;margin:9px 0 0;max-height:230px;overflow-y:auto;scrollbar-width:thin;padding:0;font-size:12.5px} .dl-b li{display:flex;justify-content:space-between;gap:10px;padding:3px 0} .dl-b li span{overflow-wrap:anywhere;min-width:0} .dl-b li b{flex:none;font-variant-numeric:tabular-nums}
+  .dl-a{display:grid;grid-template-columns:1fr 1fr;gap:6px} .dl-a button{border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:700;padding:6px 4px;cursor:pointer} .dl-a button:hover{border-color:var(--accent);color:var(--accent)} .dl-a .rm:hover{border-color:#dc2626;color:#dc2626}
+  .dl-0,.dl-err{font-size:12px;line-height:1.6;color:var(--muted);margin:4px 8px} .dl-err{color:#dc2626}
+  .dl-add{font-size:12px;font-weight:700;color:var(--muted);padding:8px;cursor:pointer;border-radius:8px} .dl-add:hover,.dl-add:focus-within{color:var(--accent)} .dl-add input{position:absolute;width:1px;height:1px;opacity:0}
   @media(max-width:860px){
+    .dlbox{width:100%;flex:none;order:9;min-height:0;margin:0} .dlbox .sidesec{display:block;margin:6px 4px 2px} #dlList{max-height:260px}
     .app{flex-direction:column}
     .app .wrap{width:100%;padding:14px 14px 90px}
     .side{position:static;height:auto;align-self:stretch;width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);gap:6px;padding:10px 14px}
@@ -537,7 +552,7 @@
   .cbtn-save{background:linear-gradient(135deg,#ee4d2d,#d73211);color:#fff;min-width:150px}
   .cbtn-save:hover{filter:brightness(1.06)}
   .cart-acts button:disabled{opacity:.45;cursor:not-allowed}
-  @media(max-width:720px){ .cart-colhead{display:none} .citem{flex-wrap:wrap} .ci-price,.ci-qtycell,.ci-tot{width:auto} .ci-prod{flex:1 1 calc(100% - 40px)} .ci-price{margin-left:32px} .ci-tot{margin-left:auto} #cartFootWrap{gap:10px} #cartSum{margin-left:0} .cart-acts{flex:1} .cart-acts button{flex:1} }
+  @media(max-width:720px){ .cart-colhead{display:none} .citem{flex-wrap:wrap} .ci-price,.ci-qtycell,.ci-tot{width:auto} .ci-prod{flex:1 1 calc(100% - 40px)} .ci-price{margin-left:32px} .ci-tot{margin-left:auto} #cartFootWrap{gap:10px} #cartSum{margin-left:0} .cart-acts{flex:1 1 100%;flex-wrap:wrap;gap:8px} .cart-acts button{flex:1 1 40%;padding:12px 8px} .cart-acts .cbtn-save{flex-basis:100%} }
   .app{position:relative} .tsw{--h:44px;position:absolute;right:24px;top:16px;z-index:6} .hd{padding-right:98px}
   @media(max-width:860px){.tsw{--h:36px;right:14px;top:10px} .hd{padding-right:0}}
 </style>
@@ -554,6 +569,7 @@
   <div class="sidesec">โปรโมชัน</div>
   <a class="sitem on" href="promo-board.html"><span class="semoji">🏷️</span>บอร์ดราคาโปรฯ</a>
   <button class="sitem" type="button" onclick="openComposer('promo')"><span class="semoji">➕</span>สร้าง / บันทึกโปรฯ</button>
+  <div class="dlbox"><div class="sidesec">ดาวน์โหลดไปแล้ว <span id="dlN"></span></div><div id="dlList"></div><label class="dl-add">+ เพิ่มไฟล์ที่เคยโหลด<input type="file" id="dlOld" accept=".html,text/html" multiple></label></div>
   <div class="sidefoot"><a class="back" href="./">‹ หน้าหลัก</a></div>
 </aside>
 <div class="wrap">
@@ -655,6 +671,7 @@
   <div id="cartFootWrap"></div>
 </div>
 
+<script src="promo-share.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 function openRecord(){ const fr=document.getElementById('recFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src','index.html?tool=promos&embed=1'); document.getElementById('recModal').classList.remove('hidden'); }
@@ -1508,7 +1525,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
     <label class="cselall"><input type="checkbox" id="cSelAll" ${allOn?'checked':''}> เลือกทั้งหมด (${CART.length})</label>
     <button class="cdelsel" id="cDelSel">ลบที่เลือก</button>
     <div id="cartSum"><div class="csum-main">รวม (${sel.lines} รายการ):<b>${fmt(shownPromo)}</b></div>${shownSave>0?`<div class="csum-sub">💸 ประหยัด ${fmt(shownSave)}${shownPct>0?` · ${shownPct}%`:''}</div>`:''}</div>
-    <div class="cart-acts"><button class="cbtn-dl" id="cartDlBtn" ${sel.lines?'':'disabled'}>⬇️ ดาวน์โหลด</button><button class="cbtn-save" id="cartSaveBtn" ${sel.lines?'':'disabled'}>💾 บันทึกลงบอร์ด</button></div>`;
+    <div class="cart-acts"><button class="cbtn-dl" id="cartDlBtn" ${sel.lines?'':'disabled'}>⬇️ ดาวน์โหลด</button><button class="cbtn-dl" id="cartLinkBtn" ${sel.lines?'':'disabled'}>🔗 คัดลอกลิงก์แชร์</button><button class="cbtn-save" id="cartSaveBtn" ${sel.lines?'':'disabled'}>💾 บันทึกลงบอร์ด</button></div>`;
   // wiring — setup
   setup.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>{ CARTMODE=b.dataset.cmode; saveCart(); renderCart(); });
   setup.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{ CARTTYPE=b.dataset.ctype; saveCart(); renderCart(); });
@@ -1530,6 +1547,7 @@ function renderCart(){ const setup=$('#cartSetup'), body=$('#cartBody'), foot=$(
   const ds=$('#cDelSel'); if(ds)ds.onclick=()=>{ const n=cartChecked().length; if(!n){alert('ยังไม่ได้เลือกรายการ');return;} if(confirm(`ลบ ${n} รายการที่เลือกออกจากตะกร้า?`)){ CART=CART.filter(c=>c.checked===false); saveCart(); updateCartFab(); renderCart(); renderCards(); } };
   const sb=$('#cartSaveBtn'); if(sb)sb.onclick=cartSave;
   const db=$('#cartDlBtn'); if(db)db.onclick=cartDownload;
+  const lb=$('#cartLinkBtn'); if(lb)lb.onclick=cartLink;
 }
 function cartSave(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ — ติ๊กช่องสินค้าที่จะบันทึกก่อน'); return; }
   const type=CARTTYPE, tTag=(type&&type!=='AWO')?type:'', remark=CARTLIVE?'only live':'', monOf=d=>(d.start||'').slice(0,7)||MONTH||SHEET_MONTH, made=[];
@@ -1573,47 +1591,81 @@ function shareItems(){ const items=cartChecked();  // same grouping rules as car
       start:CARTSTART, end:CARTEND, cover:items.length===1?items[0].img:'', parts:items.map(c=>({name:c.name,qty:c.qty||1,img:c.img||''})) }]; }
   return items.map((c,i)=>{ const q=c.qty||1; return { id:'p'+(i+1), set:!!c.isSet||q>1, n:c.name+(q>1?' ×'+q:''), sku:c.sku||'', f:(+c.full||0)*q, p:(+c.price||0)*q,
       cover:c.img||'', parts:c.isSet?(c.parts||[]):[], ...rowDates(c) }; }); }
-async function buildShareHtml(){
-  const its=shareItems(), dmy=s=>s?s.split('-').reverse().join('.'):'';
-  const camp=CARTTYPE==='flash sale CEO live'?'Flash Sale':(CARTTYPE==='AWO'?'':CARTTYPE);
-  const title=CARTNAME.trim()||(camp?'โปร '+camp:'โปรโมชัน TERRY');
-  const span=(a,b)=>a&&b?(a===b?'เฉพาะวันที่ '+dmy(b):dmy(a)+' – '+dmy(b)):(b?'ถึงวันที่ '+dmy(b):(a?'เริ่มวันที่ '+dmy(a):''));
-  // same dates on every item -> one line at the top; otherwise the top shows the overall span and every card its own dates
-  const mixed=its.some(x=>x.start!==its[0].start||x.end!==its[0].end), S0=mixed?(its.every(x=>x.start)?its.map(x=>x.start).sort()[0]:''):its[0].start, E0=mixed?(its.every(x=>x.end)?its.map(x=>x.end).sort().pop():''):its[0].end;
-  const range=mixed&&!(S0&&E0)?'':span(S0,E0);
+// the page itself is drawn by promo-share.js (also used by promo-view.html for share links)
+function shareModel(){ const camp=CARTTYPE==='flash sale CEO live'?'Flash Sale':(CARTTYPE==='AWO'?'':CARTTYPE);
+  return { title:CARTNAME.trim()||(camp?'โปร '+camp:'โปรโมชัน TERRY'), live:CARTLIVE, set:CARTMODE==='set', its:shareItems() }; }
+async function buildShareHtml(m){
   const tr=await fetch('promo-share-template.html?cb='+Date.now()); if(!tr.ok) throw new Error('โหลดแม่แบบไม่ได้ ('+tr.status+')');
-  const tpl=await tr.text();
-  const useCombo=x=>!x.cover&&x.parts.some(p=>p.img), want=new Set();
-  its.forEach(x=>{ if(x.cover)want.add(x.cover); else x.parts.slice(0,4).forEach(p=>p.img&&want.add(p.img)); });
-  const urls=[...want], got=new Map(); let miss=0, next=0;
+  const tpl=await tr.text(), urls=PromoShare.images(m.its), got=new Map(); let miss=0, next=0;
   await Promise.all(Array.from({length:6},async()=>{ while(next<urls.length){ const u=urls[next++], r=await shareImg(u); got.set(u,r.src); if(!r.ok)miss++; } }));
-  const pct=x=>x.f>x.p&&x.p>0?Math.round((1-x.p/x.f)*100):0;
-  const off=x=>pct(x)?`<span class="off">-${pct(x)}%</span>`:'';
-  const pic=x=>{ if(useCombo(x)){ const ps=x.parts.slice(0,4); return `<div class="ph combo">${ps.map((p,i)=>`<div class="cell${ps.length%2&&i===ps.length-1?' wide':''}">${p.img?`<img src="${esc(got.get(p.img))}" alt="${esc(p.name)}">`:esc(p.name)}<em>×${p.qty||1}</em></div>`).join('')}${off(x)}</div>`; }
-    return `<div class="ph">${x.cover?`<img src="${esc(got.get(x.cover))}" alt="${esc(x.n)}">`:'<div class="noimg">terry</div>'}${off(x)}</div>`; };
-  const card=x=>`<article class="card">${pic(x)}<div class="bd"><h3>${esc(x.n)}</h3>${x.parts.length>1&&CARTMODE!=="set"?`<p class="in-set">ในเซ็ต: ${x.parts.map(p=>esc(p.name)+' ×'+(p.qty||1)).join(', ')}</p>`:''}<div class="pr"><b>${fmt(x.p)}<small>บาท</small></b>${x.f>x.p?`<s aria-label="ราคาเต็ม">${fmt(x.f)}</s>`:''}</div>${x.f>x.p?`<p class="save">ประหยัด ${fmt(x.f-x.p)} บาท</p>`:''}${mixed?`<p class="dt" data-s="${esc(x.start)}" data-e="${esc(x.end)}"><b>${esc(span(x.start,x.end)||'ไม่ได้ระบุวันที่')}</b><span hidden></span></p>`:''}</div></article>`;
-  const cols=n=>n<=5?n:n===6||n===9?3:n===10?5:4;   // avoid leaving one card alone on the last row
-  const byPrice=(a,b)=>((+a.p||0)-(+b.p||0))||((+a.f||0)-(+b.f||0))||String(a.n).localeCompare(String(b.n),'th');  // ถูก→แพง ในแต่ละกลุ่ม
-  const secs=[{id:'single',t:'สินค้าเดี่ยว',l:its.filter(x=>!x.set).sort(byPrice)},{id:'sets',t:'สินค้าเซ็ต / คู่',l:its.filter(x=>x.set).sort(byPrice)}].filter(s=>s.l.length);
-  const data={ start:S0, end:E0 };
-  const map={ TITLE:esc(title),
-    WHEN:(!mixed&&(S0||E0)?'<span class="chip" id="left" hidden></span>':'')+(CARTLIVE?'<span class="chip live">เฉพาะในไลฟ์</span>':'')+(range?`<span>ราคาพิเศษ ${esc(range)}</span>`:'')+(mixed?'<span>แต่ละรายการใช้ได้คนละช่วง ดูวันที่ใต้ราคา</span>':''),
-    SHELF:secs.map(s=>`<section><h2>${s.t}</h2><div class="grid c${cols(s.l.length)}">${s.l.map(card).join('')}</div></section>`).join(''),
-    NOTE:esc(title+(range?' · '+range:'')+(mixed?' · วันที่ใช้ได้ตามที่ระบุในแต่ละรายการ':'')+(CARTLIVE?' · เฉพาะในไลฟ์':'')+' · ราคาที่ขีดฆ่าคือราคาปกติ'),
-    DATA:JSON.stringify(data).replace(/</g,'\\u003c') };
-  return { html:tpl.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in map?map[k]:m), title, miss }; }
-async function cartDownload(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ'); return; }
-  const noPrice=items.filter(c=>!(+c.price>0)); if(CARTMODE!=='set'&&noPrice.length){ alert('ยังไม่ได้ใส่ราคาโปร:\n'+noPrice.map(c=>'• '+c.name).join('\n')); return; }
-  if(CARTSTART&&CARTEND&&CARTEND<CARTSTART){ alert('วันสิ้นสุดอยู่ก่อนวันเริ่ม — แก้วันที่ก่อนดาวน์โหลด'); return; }
-  const btn=t=>{ const b=$('#cartDlBtn'); if(b){ b.textContent=t||'⬇️ ดาวน์โหลด'; b.disabled=!!t; } };
-  btn('กำลังสร้างไฟล์…');
-  try{ const {html,title,miss}=await buildShareHtml();
-    const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})), a=document.createElement('a'), d=new Date(), p2=n=>String(n).padStart(2,'0');
-    a.href=url; a.download=`TERRY-${title.replace(/[^\w.ก-๙]+/g,'-').replace(/^-+|-+$/g,'')}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.html`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000);
+  return { html:PromoShare.render(m,tpl,u=>got.get(u)||u), miss }; }
+function shareReady(){ const items=cartChecked(); if(!items.length){ alert('ยังไม่ได้เลือกรายการ'); return false; }
+  const noPrice=items.filter(c=>!(+c.price>0)); if(CARTMODE!=='set'&&noPrice.length){ alert('ยังไม่ได้ใส่ราคาโปร:\n'+noPrice.map(c=>'• '+c.name).join('\n')); return false; }
+  if(CARTSTART&&CARTEND&&CARTEND<CARTSTART){ alert('วันสิ้นสุดอยู่ก่อนวันเริ่ม — แก้วันที่ก่อน'); return false; }
+  return true; }
+const btnSay=(id,own)=>t=>{ const b=$(id); if(b){ b.textContent=t||own; b.disabled=!!t; } };
+function saveFile(html,name){ const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})), a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000); }
+async function cartDownload(){ if(!shareReady()) return; const btn=btnSay('#cartDlBtn','⬇️ ดาวน์โหลด'); btn('กำลังสร้างไฟล์…');
+  try{ const m=shareModel(), {html,miss}=await buildShareHtml(m), d=new Date(), p2=n=>String(n).padStart(2,'0');
+    const file=`TERRY-${m.title.replace(/[^\w.ก-๙]+/g,'-').replace(/^-+|-+$/g,'')}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.html`;
+    saveFile(html,file); await dlAdd(m,{file,html});
     btn('✓ ได้ไฟล์แล้ว'); setTimeout(()=>btn(''),1800);
     if(miss) alert(`ได้ไฟล์แล้ว แต่ฝังรูปไม่ได้ ${miss} รูป — คนเปิดต้องต่อเน็ตถึงจะเห็นรูปเหล่านั้น`);
   }catch(err){ btn(''); alert('ดาวน์โหลดไม่สำเร็จ: '+((err&&err.message)||err)); } }
+
+/* Share link = promo-view.html#<the whole promo, compressed>. Nothing is uploaded; pictures added from this computer cannot travel in a link,
+   so the sheet's own picture of that SKU is used instead. */
+function linkModel(m){ let lost=0; const sheet=sku=>{ const it=sku&&ITEMS.find(x=>!x.custom&&x.sku===sku); return (it&&/^https:/.test(it.autoImg||'')&&it.autoImg)||''; };
+  const its=m.its.map(x=>{ if(!/^data:/.test(x.cover||'')) return x; lost++; return {...x,cover:sheet(x.sku)}; });
+  its.forEach(x=>{ if(!x.cover) x.parts.slice(0,4).forEach(p=>{ if(/^data:/.test(p.img||'')) lost++; }); });
+  return { m:{...m,its}, lost }; }
+async function linkOf(m){ const l=linkModel(m); return { url:new URL('promo-view.html',location.href.split(/[?#]/)[0]).href+'#'+await PromoShare.encode(l.m), lost:l.lost }; }
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); return true; }catch{ prompt('คัดลอกลิงก์นี้ไปส่งต่อ',t); return false; } }
+const lostNote=n=>n?alert(`คัดลอกลิงก์แล้ว แต่มี ${n} รูปที่เพิ่มจากเครื่องนี้ ซึ่งติดไปกับลิงก์ไม่ได้\nถ้าต้องการรูปนั้น ให้ส่งเป็นไฟล์ดาวน์โหลดแทน`):0;
+async function cartLink(){ if(!shareReady()) return; const btn=btnSay('#cartLinkBtn','🔗 คัดลอกลิงก์แชร์'); btn('กำลังทำลิงก์…');
+  try{ const m=shareModel(), l=await linkOf(m), ok=await copyText(l.url); await dlAdd(m,{}); btn(ok?'✓ คัดลอกแล้ว':''); if(ok) setTimeout(()=>btn(''),1800); lostNote(l.lost); }
+  catch(err){ btn(''); alert('ทำลิงก์ไม่สำเร็จ: '+((err&&err.message)||err)); } }
+
+/* ===== บันทึกการดาวน์โหลด (แถบซ้าย) — kept in this browser: 'meta' = what the list shows, 'html' = the file itself ===== */
+let DL=[], DLOPEN='';
+const dlDb=()=>dlDb.p||(dlDb.p=new Promise((ok,no)=>{ const r=indexedDB.open('promoDownloads',1);
+  r.onupgradeneeded=()=>{ r.result.createObjectStore('meta',{keyPath:'id'}); r.result.createObjectStore('html'); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>{ dlDb.p=null; no(r.error); }; }));
+async function dlDo(store,mode,fn){ const db=await dlDb(); return new Promise((ok,no)=>{ const t=db.transaction(store,mode), q=fn(t); t.oncomplete=()=>ok(q&&q.result); t.onerror=t.onabort=()=>no(t.error); }); }
+const dlSig=m=>JSON.stringify([m.title,m.live,m.set,m.its.map(x=>[x.n,x.f,x.p,x.start,x.end]).sort()]);
+// the same promo again (same products, prices and dates) updates its line instead of adding a duplicate
+async function dlAdd(m,o){ try{ const sig=dlSig(m), old=DL.find(x=>x.sig===sig), at=o.at||Date.now(); if(old&&o.old) return false;
+    const r=old||{ id:'d'+Date.now()+Math.random().toString(36).slice(2,6), sig, files:0, links:0, at:0 };
+    r.at=Math.max(r.at,at); r.m=m; r.old=!!o.old;
+    if(o.html){ r.files++; r.file=o.file; } else r.links++;
+    await dlDo(['meta','html'],'readwrite',t=>{ t.objectStore('meta').put(r); if(o.html) t.objectStore('html').put(o.html,r.id); });
+    if(!old) DL.push(r); if(!o.quiet) DLOPEN=r.id; dlPaint(); return !old;
+  }catch(e){ console.warn('promo log',e); dlPaint('บันทึกประวัติไม่ได้ พื้นที่เก็บของเบราว์เซอร์อาจเต็ม'); return false; } }
+const dlWhen=t=>{ const d=new Date(t), n=new Date(), same=d.toDateString()===n.toDateString(); n.setDate(n.getDate()-1);
+  return (same?'วันนี้':d.toDateString()===n.toDateString()?'เมื่อวาน':d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}))+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+function dlPaint(err){ const box=$('#dlList'); if(!box)return; DL.sort((a,b)=>b.at-a.at); $('#dlN').textContent=DL.length||'';
+  box.innerHTML=(err?`<p class="dl-err">${esc(err)}</p>`:'')+(DL.length?DL.map(r=>{ const its=r.m.its, on=DLOPEN===r.id, d=PromoShare.dates(its);
+    return `<div class="dl ${on?'on':''}"><button type="button" class="dl-h" data-dlo="${r.id}" aria-expanded="${on}"><b>${r.m.title==='โปรโมชัน TERRY'?esc(its[0].n)+(its.length>1?` <i>+${its.length-1}</i>`:''):esc(r.m.title)}</b><span>${dlWhen(r.at)} · ${its.length} รายการ</span><span class="dl-tags">${r.files?`<em>⬇ ไฟล์${r.files>1?' ×'+r.files:''}</em>`:''}${r.links?`<em class="lk">🔗 ลิงก์${r.links>1?' ×'+r.links:''}</em>`:''}</span></button>${on?`<div class="dl-b"><div class="dl-t">${r.m.live?'เฉพาะในไลฟ์ · ':''}${d.range?esc(d.range):d.mixed?'แต่ละรายการคนละวัน':'ไม่ได้ระบุวันที่'}</div><div class="dl-a"><button type="button" data-dla="open">เปิดดู</button>${r.old?'':'<button type="button" data-dla="link">คัดลอกลิงก์</button>'}<button type="button" data-dla="file">โหลดไฟล์</button><button type="button" class="rm" data-dla="del">ลบ</button></div><ul>${its.map(x=>`<li><span>${esc(x.n)}</span><b>${fmt(x.p)}</b></li>`).join('')}</ul></div>`:''}</div>`; }).join(''):'<p class="dl-0">ยังไม่มีรายการ<br>กดดาวน์โหลดหรือคัดลอกลิงก์ในตะกร้าโปร แล้วจะขึ้นที่นี่</p>'); }
+const dlHtml=async r=>(await dlDo('html','readonly',t=>t.objectStore('html').get(r.id)))||(await buildShareHtml(r.m)).html;
+$('#dlList').addEventListener('click',async e=>{ const o=e.target.closest('[data-dlo]'); if(o){ DLOPEN=DLOPEN===o.dataset.dlo?'':o.dataset.dlo; dlPaint(); return; }
+  const b=e.target.closest('[data-dla]'), r=b&&DL.find(x=>x.id===DLOPEN); if(!r)return; const act=b.dataset.dla;
+  if(act==='del'){ if(!confirm('ลบรายการนี้ออกจากบันทึก?\n(ไฟล์ที่โหลดไปแล้วและลิงก์ที่ส่งไปแล้วยังใช้ได้)')) return; await dlDo(['meta','html'],'readwrite',t=>{ t.objectStore('meta').delete(r.id); t.objectStore('html').delete(r.id); }); DL=DL.filter(x=>x!==r); dlPaint(); return; }
+  const win=act==='open'?window.open('','_blank'):null, txt=b.textContent; b.disabled=true;
+  try{ if(act==='open'){ const u=URL.createObjectURL(new Blob([await dlHtml(r)],{type:'text/html;charset=utf-8'})); if(win) win.location=u; else location.href=u; }
+    if(act==='file'){ b.textContent='กำลังโหลด…'; const d=new Date(r.at); saveFile(await dlHtml(r),r.file||`TERRY-${r.m.title.replace(/[^\w.ก-๙]+/g,'-')}-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.html`); }
+    if(act==='link'){ const l=await linkOf(r.m); if(await copyText(l.url)) b.textContent='✓ คัดลอกแล้ว'; lostNote(l.lost); }
+  }catch(err){ if(win)win.close(); alert('ทำไม่สำเร็จ: '+((err&&err.message)||err)); }
+  setTimeout(()=>{ b.textContent=txt; b.disabled=false; },act==='link'?1500:300); });
+// files downloaded before this list existed: read the products back from the page itself
+$('#dlOld').addEventListener('change',async e=>{ const fs=[...e.target.files]; e.target.value=''; let add=0, bad=[];
+  for(const f of fs){ const html=await f.text(), d=new DOMParser().parseFromString(html,'text/html'), n=x=>num(x&&x.firstChild&&x.firstChild.textContent), raw=(html.match(/const D=(\{[^;]*?\})[,;]/)||[])[1];
+    let D={}; try{ D=JSON.parse(raw); }catch{}
+    const its=[...d.querySelectorAll('article.card')].map(a=>{ const p=n(a.querySelector('.pr b')), dt=a.querySelector('.dt'); return { set:/เซ็ต/.test(a.closest('section')?.querySelector('h2')?.textContent||''), n:a.querySelector('h3')?.textContent||'', p, f:n(a.querySelector('.pr s'))||p, start:dt?dt.dataset.s||'':D.start||'', end:dt?dt.dataset.e||'':D.end||'', cover:'', parts:[] }; }).filter(x=>x.n);
+    if(!its.length){ bad.push(f.name); continue; }
+    if(await dlAdd({ title:d.querySelector('h1')?.textContent||f.name, live:!!d.querySelector('.chip.live'), set:false, its },{file:f.name,html,at:f.lastModified,old:true,quiet:true})) add++; }
+  dlPaint(); if(fs.length) alert((add?`เพิ่มแล้ว ${add} รายการ`:'ไม่มีรายการใหม่')+(fs.length-bad.length-add>0?`\nซ้ำกับที่มีอยู่ ${fs.length-bad.length-add} ไฟล์`:'')+(bad.length?'\nไม่ใช่ไฟล์โปรที่โหลดจากหน้านี้:\n'+bad.map(x=>'• '+x).join('\n'):'')); });
+dlDo('meta','readonly',t=>t.objectStore('meta').getAll()).then(l=>{ DL=l||[]; dlPaint(); }).catch(()=>dlPaint('เบราว์เซอร์นี้เก็บประวัติไม่ได้'));
+
 $('#cartFab').addEventListener('click',openCart);
 $('#cartClose').addEventListener('click',closeCart);
 $('#cartOv').addEventListener('click',closeCart);
