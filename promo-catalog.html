@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="promo-stage.css?v=7" rel="stylesheet">
 <script src="theme-switch.js?v=1"></script>
 <style>
   :root{
@@ -358,7 +360,8 @@
   <a class="sitem" data-brand="benutra" href="promo-catalog.html?brand=benutra"><span class="sic" style="background:#16a34a"></span>Benutra</a>
   <a class="sitem" data-brand="gala" href="promo-catalog.html?brand=gala"><span class="sic" style="background:#e11d48"></span>Gala</a>
   <div class="sidesec">โปรโมชัน</div>
-  <a class="sitem on" href="#"><span class="semoji">🏷️</span>บอร์ดราคาโปรฯ</a>
+  <a id="boardNav" class="sitem on" href="promo-catalog.html"><span class="semoji">🏷️</span>บอร์ดราคาโปรฯ</a>
+  <a class="sitem" id="stageNav" href="#single"><span class="semoji">🧴</span>สินค้าเดี่ยว</a>
   <button class="sitem" type="button" onclick="openRecord()"><span class="semoji">🗓️</span>บันทึกโปรโมชัน</button>
   <div class="sidesec">สร้าง</div>
   <button class="sitem" type="button" onclick="document.getElementById('newPromo').click()"><span class="semoji">➕</span>สร้างโปรโมชัน</button>
@@ -366,6 +369,7 @@
   <div class="sidefoot"><a class="back" href="./">‹ หน้าหลัก</a></div>
 </aside>
 <div class="wrap">
+  <section id="stage" aria-label="สินค้าเดี่ยว" hidden></section>
   <div class="head">
     <a class="back" href="./" style="display:inline-flex;align-items:center;margin-bottom:8px;font-weight:700">‹ กลับหน้าหลัก</a>
     <h1><span class="dot"></span>โปรโมชัน Terry</h1>
@@ -1083,5 +1087,6 @@ try{ const sn=document.getElementById('sideBrandName'); if(sn)sn.textContent=CFG
   $('#msg').style.display='none';$('#result').hidden=false;
 }catch(e){$('#msg').className='msg err';$('#msg').textContent='ผิดพลาด: '+((e&&e.message)||e);}})();
 </script>
+<script src="promo-stage.js?v=5"></script>
 </body>
 </html>

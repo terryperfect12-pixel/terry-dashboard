@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link href="promo-stage.css?v=3" rel="stylesheet">
+<link href="promo-stage.css?v=7" rel="stylesheet">
 <script src="theme-switch.js?v=1"></script>
 <style>
   :root{
@@ -1723,6 +1723,6 @@ $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if
   ensureCat().then(()=>{ _catImgCache.clear(); rerender(); }).catch(()=>{});
 }catch(e){OPENLATER='';$('#newPromo').textContent='＋ สร้างโปรโมชัน';$('#newPromo').disabled=true;$('#msg').className='msg err';$('#msg').textContent='โหลดข้อมูลจากชีตไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง — '+((e&&e.message)||e);}})();
 </script>
-<script src="promo-stage.js?v=2"></script>
+<script src="promo-stage.js?v=5"></script>
 </body>
 </html>
