@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="promo-stage.css?v=3" rel="stylesheet">
 <script src="theme-switch.js?v=1"></script>
 <style>
   :root{
@@ -567,12 +569,14 @@
   <a class="sitem" href="promo-catalog.html?brand=benutra"><span class="sic" style="background:#16a34a"></span>Benutra</a>
   <a class="sitem" href="promo-catalog.html?brand=gala"><span class="sic" style="background:#e11d48"></span>Gala</a>
   <div class="sidesec">โปรโมชัน</div>
-  <a class="sitem on" href="promo-board.html"><span class="semoji">🏷️</span>บอร์ดราคาโปรฯ</a>
+  <a id="boardNav" class="sitem on" href="promo-board.html"><span class="semoji">🏷️</span>บอร์ดราคาโปรฯ</a>
+  <a class="sitem" id="stageNav" href="#single"><span class="semoji">🧴</span>สินค้าเดี่ยว</a>
   <button class="sitem" type="button" onclick="openComposer('promo')"><span class="semoji">➕</span>สร้าง / บันทึกโปรฯ</button>
   <div class="dlbox"><div class="sidesec">ดาวน์โหลดไปแล้ว <span id="dlN"></span></div><div id="dlList"></div><label class="dl-add">+ เพิ่มไฟล์ที่เคยโหลด<input type="file" id="dlOld" accept=".html,text/html" multiple></label></div>
   <div class="sidefoot"><a class="back" href="./">‹ หน้าหลัก</a></div>
 </aside>
 <div class="wrap">
+  <section id="stage" aria-label="สินค้าเดี่ยว" hidden></section>
   <div class="hd">
     <div class="hd-t"><h1><span class="dot"></span>โปรโมชัน Terry</h1><p class="sub" id="sub">รายการจากแท็บ Terry tiktok · ราคาโปรจาก Master Promotion Plan</p></div>
     <div class="hd-r">
@@ -1719,5 +1723,6 @@ $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if
   ensureCat().then(()=>{ _catImgCache.clear(); rerender(); }).catch(()=>{});
 }catch(e){OPENLATER='';$('#newPromo').textContent='＋ สร้างโปรโมชัน';$('#newPromo').disabled=true;$('#msg').className='msg err';$('#msg').textContent='โหลดข้อมูลจากชีตไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง — '+((e&&e.message)||e);}})();
 </script>
+<script src="promo-stage.js?v=2"></script>
 </body>
 </html>
