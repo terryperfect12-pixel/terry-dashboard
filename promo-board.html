@@ -678,6 +678,7 @@
   <div id="cartFootWrap"></div>
 </div>
 
+<script>document.write('<script src="promo-team.js?v='+Date.now()+'"><\/script>')</script>
 <script>document.write('<script src="promo-share.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const $=s=>document.querySelector(s);
@@ -1125,7 +1126,7 @@ function renderCards(){
   // baskets / sets lead the board (ตะกร้าขึ้นก่อน); single products follow
   if(sets.length) html+=`<div class="grp"><div class="grp-h">🧺 เซ็ต / ตะกร้า <span>${sets.length} รายการ</span></div><div class="grid sets">${sets.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
   if(singles.length) html+=`<div class="grp"><div class="grp-h">🧴 สินค้าเดี่ยว <span>${singles.length} รายการ</span></div><div class="grid">${singles.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
-  if(mine.length) html+=`<div class="grp"><div class="grp-h">✏️ โปรที่สร้างเอง <span>${mine.length} รายการ · เก็บเฉพาะเครื่องนี้</span></div><div class="grid sets">${mine.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
+  if(mine.length) html+=`<div class="grp"><div class="grp-h">✏️ โปรที่สร้างเอง <span>${mine.length} รายการ · <span id="ptNote">${esc(PromoTeam.text())}</span></span></div><div class="grid sets">${mine.map(it=>cardHtml(it,cp)).join('')}</div></div>`;
   $('#cards').innerHTML=html;
 }
 function copyScript(it){
@@ -1247,7 +1248,7 @@ $('#cards').addEventListener('click',e=>{
     else if(act==='editprice'){ PENDING={uid:key,camp:b.dataset.camp}; renderCards(); setTimeout(()=>{const i=document.querySelector('.pbin'); if(i){i.focus();i.select();}},30); return; }
     else if(act==='rmcamp'){ if(ASSIGN[key]){ delete ASSIGN[key][b.dataset.camp]; if(!Object.keys(ASSIGN[key]).length) delete ASSIGN[key]; saveAssign(); renderChips(); renderCards(); } return; }
     else if(act==='delimg'){ delete IMG[key]; saveImg(); rerender(); }
-    else if(act==='delpromo'){ const it=ITEMS.find(x=>imgKey(x)===key&&x.custom); if(it&&confirm('ลบโปรฯ นี้?')){ delete GROUP[it.uid]; Object.keys(GROUP).forEach(c=>{ if(GROUP[c]===it.uid) delete GROUP[c]; }); saveGroups(); CUSTOM=CUSTOM.filter(c=>c!==it); saveCustom(); ITEMS=ITEMS.filter(x=>x!==it); renderChips(); renderCards(); } }
+    else if(act==='delpromo'){ const it=ITEMS.find(x=>imgKey(x)===key&&x.custom); if(it&&!PromoTeam.mine(it.uid)){ alert('โปรนี้เป็นของทีม ลบได้จากเครื่องหลักเท่านั้น ถ้าไม่อยากเห็นในเครื่องนี้ให้กด “ปิด”'); return; } if(it&&confirm('ลบโปรฯ นี้?')){ delete GROUP[it.uid]; Object.keys(GROUP).forEach(c=>{ if(GROUP[c]===it.uid) delete GROUP[c]; }); saveGroups(); CUSTOM=CUSTOM.filter(c=>c!==it); saveCustom(); ITEMS=ITEMS.filter(x=>x!==it); renderChips(); renderCards(); } }
     else if(act==='hide'){ if(PHID[key]) delete PHID[key]; else PHID[key]=1; savePHID(); updateHiddenBtn(); rerender(); }
     else if(act==='ungroup'){ delete GROUP[key]; saveGroups(); rerender(); }
     else if(act==='copy'){ const it=ITEMS.find(x=>imgKey(x)===key); if(it){ copyScript(it); const t=b.textContent; b.textContent='✓ คัดลอกแล้ว'; b.classList.add('done'); setTimeout(()=>{b.textContent=t;b.classList.remove('done');},1400); } }
@@ -1710,7 +1711,7 @@ $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if
 
 
 (async()=>{try{ try{LINKS=await (await fetch('catalog-links.json?cb='+Date.now())).json();}catch{LINKS={};}
-  await load(); loadImg(); loadPST(); loadPHID(); loadCustom(); loadGroups(); loadAssign(); loadCamps(); loadCart();
+  await Promise.all([load(),PromoTeam.ready()]); loadImg(); loadPST(); loadPHID(); loadCustom(); loadGroups(); loadAssign(); loadCamps(); loadCart();
   CUSTOM.forEach(c=>{ if(!c.uid) c.uid=c.cid||('c'+Math.random().toString(36).slice(2)); if(!c.month) c.month=SHEET_MONTH; });   // backfill uid+month for older saved promos
   refreshSavedImgs();
   if(CUSTOM.length)ITEMS.push(...CUSTOM);
@@ -1721,7 +1722,7 @@ $('#viewTog').addEventListener('click',e=>{const b=e.target.closest('button');if
   SEL='AWO';   // first page = AWO
 
   renderMonthSel();renderChips();renderCards();updateCount();updateHiddenBtn();updateCartFab();
-  $('#msg').style.display='none';$('#result').hidden=false; setReady();
+  $('#msg').style.display='none';$('#result').hidden=false; setReady(); PromoTeam.booted();
   // load the product catalog in the background, then repaint so catalog-fallback images fill in
   ensureCat().then(()=>{ _catImgCache.clear(); rerender(); }).catch(()=>{});
 }catch(e){OPENLATER='';$('#newPromo').textContent='＋ สร้างโปรโมชัน';$('#newPromo').disabled=true;$('#msg').className='msg err';$('#msg').textContent='โหลดข้อมูลจากชีตไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง — '+((e&&e.message)||e);}})();

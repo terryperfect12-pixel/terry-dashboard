@@ -450,6 +450,7 @@
   </div>
 </div>
 
+<script>document.write('<script src="promo-team.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const $=s=>document.querySelector(s);
 function openRecord(){ const fr=document.getElementById('recFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src','index.html?tool=promos&embed=1'); document.getElementById('recModal').classList.remove('hidden'); }
@@ -881,7 +882,7 @@ $('#cards').addEventListener('click',e=>{
     else if(act==='editprice'){ PENDING={uid:key,camp:b.dataset.camp}; renderCards(); setTimeout(()=>{const i=document.querySelector('.pbin'); if(i){i.focus();i.select();}},30); return; }
     else if(act==='rmcamp'){ if(ASSIGN[key]){ delete ASSIGN[key][b.dataset.camp]; if(!Object.keys(ASSIGN[key]).length) delete ASSIGN[key]; saveAssign(); renderChips(); renderCards(); } return; }
     else if(act==='delimg'){ delete IMG[key]; saveImg(); rerender(); }
-    else if(act==='delpromo'){ const it=ITEMS.find(x=>imgKey(x)===key&&x.custom); if(it&&confirm('ลบโปรฯ นี้?')){ delete GROUP[it.uid]; Object.keys(GROUP).forEach(c=>{ if(GROUP[c]===it.uid) delete GROUP[c]; }); saveGroups(); CUSTOM=CUSTOM.filter(c=>c!==it); saveCustom(); ITEMS=ITEMS.filter(x=>x!==it); renderChips(); renderCards(); } }
+    else if(act==='delpromo'){ const it=ITEMS.find(x=>imgKey(x)===key&&x.custom); if(it&&!PromoTeam.mine(it.uid)){ alert('โปรนี้เป็นของทีม ลบได้จากเครื่องหลักเท่านั้น ถ้าไม่อยากเห็นในเครื่องนี้ให้กด “ปิด”'); return; } if(it&&confirm('ลบโปรฯ นี้?')){ delete GROUP[it.uid]; Object.keys(GROUP).forEach(c=>{ if(GROUP[c]===it.uid) delete GROUP[c]; }); saveGroups(); CUSTOM=CUSTOM.filter(c=>c!==it); saveCustom(); ITEMS=ITEMS.filter(x=>x!==it); renderChips(); renderCards(); } }
     else if(act==='hide'){ if(PHID[key]) delete PHID[key]; else PHID[key]=1; savePHID(); updateHiddenBtn(); rerender(); }
     else if(act==='ungroup'){ delete GROUP[key]; saveGroups(); rerender(); }
     else if(act==='copy'){ const it=ITEMS.find(x=>imgKey(x)===key); if(it){ copyScript(it); const t=b.textContent; b.textContent='✓ คัดลอกแล้ว'; b.classList.add('done'); setTimeout(()=>{b.textContent=t;b.classList.remove('done');},1400); } }
@@ -1076,7 +1077,7 @@ try{ const sn=document.getElementById('sideBrandName'); if(sn)sn.textContent=CFG
 { const h1=document.querySelector('.head h1'); if(h1)h1.innerHTML='<span class="dot" style="background:'+CFG.color+'"></span>โปรโมชัน '+esc(CFG.name);
   const sm=document.querySelector('.head .muted'); if(sm)sm.textContent='แคตตาล็อกสินค้า + ราคาปลีก · รูปแมพอัตโนมัติจากชื่อสินค้า · สร้างโปร/แคมเปญเองได้'; }
 (async()=>{try{ try{LINKS=await (await fetch('catalog-links.json?cb='+Date.now())).json();}catch{LINKS={};}
-  await load(); loadImg(); loadPST(); loadPHID(); loadCustom(); loadGroups(); loadAssign(); loadCamps();
+  await Promise.all([load(),PromoTeam.ready()]); loadImg(); loadPST(); loadPHID(); loadCustom(); loadGroups(); loadAssign(); loadCamps();
   CUSTOM.forEach(c=>{ if(!c.uid) c.uid=c.cid||('c'+Math.random().toString(36).slice(2)); if(!c.month) c.month=SHEET_MONTH; });   // backfill uid+month for older saved promos
   if(CUSTOM.length)ITEMS.push(...CUSTOM);
   if(!ITEMS.length){$('#msg').className='msg err';$('#msg').textContent='ไม่พบรายการสินค้าในชีตแคตตาล็อก';return;}
@@ -1084,7 +1085,7 @@ try{ const sn=document.getElementById('sideBrandName'); if(sn)sn.textContent=CFG
   SEL='AWO';   // first page = AWO (ราคาปลีก)
   $('#sub').textContent=`แคตตาล็อก ${CFG.name} · AWO = ราคาปลีก · กด “🧺 สร้างตะกร้า” หรือ “🏷️ สร้างโปรโมชัน” · “＋ เพิ่มไปแคมเปญ” ที่การ์ดเพื่อตั้งราคาโปรแต่ละแคมเปญ`;
   renderMonthSel();renderChips();renderCards();updateCount();updateHiddenBtn();
-  $('#msg').style.display='none';$('#result').hidden=false;
+  $('#msg').style.display='none';$('#result').hidden=false; PromoTeam.booted();
 }catch(e){$('#msg').className='msg err';$('#msg').textContent='ผิดพลาด: '+((e&&e.message)||e);}})();
 </script>
 <script src="promo-stage.js?v=5"></script>
