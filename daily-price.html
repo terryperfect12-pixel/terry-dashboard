@@ -212,7 +212,7 @@ async function init(){
   showMsg('info', 'กำลังโหลดยอดสรุป …');
   let r; try { r = await getSum('index.json'); } catch (e){ r = null; }
   if (!r || !r.drive || !r.drive.length){ showMsg('error', 'โหลดยอดสรุปไม่สำเร็จ · อัปโหลดไฟล์เองด้านบนก็ได้'); return; }
-  TREE = r.drive; ASOF = r.asOf.split('-').reverse().map(Number).map((v,i) => i === 2 ? v + 543 : v).join('/'); MODE = 'gas';
+  TREE = r.drive; ASOF = (r.driveAsOf||r.asOf).split('-').reverse().map(Number).map((v,i) => i === 2 ? v + 543 : v).join('/'); MODE = 'gas';
   $('#controls').style.display = ''; $('#result').style.display = '';
   const months = [...new Set(TREE.map(t => canon(t.month)))].sort();
   state.month = months[months.length - 1] || '';
